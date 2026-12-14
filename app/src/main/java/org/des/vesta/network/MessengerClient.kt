@@ -27,13 +27,16 @@ import javax.net.ssl.X509TrustManager
 data class Packet(
     val action: String,
     val id: String? = null,
+    val password: String? = null,
+    val new_password: String? = null,
     val name: String? = null,
-    val avatar: String? = null, // Added avatar support
+    val avatar: String? = null,
     val pub_key: String? = null,
     val target: String? = null,
     val to: String? = null,
     val from: String? = null,
-    val data: JsonObject? = null
+    val data: JsonObject? = null,
+    val message: String? = null
 )
 
 class MessengerClient(private val host: String) {

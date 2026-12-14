@@ -1,6 +1,5 @@
 package org.des.vesta.crypto
 
-import android.util.Base64
 import java.nio.ByteBuffer
 import java.security.*
 import java.security.spec.*
@@ -19,8 +18,8 @@ class CryptoEngine {
 
     constructor(privateKeyPem: String, publicKeyPem: String) {
         val keyFactory = KeyFactory.getInstance("RSA")
-        val privBytes = Base64.decode(stripPemHeaders(privateKeyPem), Base64.DEFAULT)
-        val pubBytes = Base64.decode(stripPemHeaders(publicKeyPem), Base64.DEFAULT)
+        val privBytes = base64Decode(stripPemHeaders(privateKeyPem))
+        val pubBytes = base64Decode(stripPemHeaders(publicKeyPem))
         
         val privateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(privBytes))
         val publicKey = keyFactory.generatePublic(X509EncodedKeySpec(pubBytes))
@@ -43,58 +42,53 @@ class CryptoEngine {
 
     fun getPublicKeyPem(): String {
         val pubKey = keyPair.public.encoded
-        val b64 = Base64.encodeToString(pubKey, Base64.NO_WRAP)
+        val b64 = base64Encode(pubKey)
         return "-----BEGIN PUBLIC KEY-----\n$b64\n-----END PUBLIC KEY-----"
     }
     
     fun getPrivateKeyPem(): String {
         val privKey = keyPair.private.encoded
-        val b64 = Base64.encodeToString(privKey, Base64.NO_WRAP)
+        val b64 = base64Encode(privKey)
         return "-----BEGIN PRIVATE KEY-----\n$b64\n-----END PRIVATE KEY-----"
     }
 
     fun generateFernetKey(): String {
         val key = ByteArray(32)
         SecureRandom().nextBytes(key)
-        return Base64.encodeToString(key, Base64.URL_SAFE or Base64.NO_WRAP)
+        return base64UrlEncode(key)
     }
 
     fun decryptFernetKey(encryptedB64: String): String {
-        val encryptedData = Base64.decode(encryptedB64, Base64.DEFAULT)
+        val encryptedData = base64Decode(encryptedB64)
         val cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding")
         val oaepSpec = OAEPParameterSpec(
             "SHA-256", "MGF1", MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT
         )
         cipher.init(Cipher.DECRYPT_MODE, keyPair.private, oaepSpec)
         val decryptedBytes = cipher.doFinal(encryptedData)
-        return String(decryptedBytes) // Return the B64 string itself
+        return String(decryptedBytes)
     }
 
     fun encryptFernetKey(fernetKeyB64: String, peerPublicKeyB64: String): String {
-        // 1. Более надежная очистка ключа
         val cleanKey = peerPublicKeyB64
             .replace("-----BEGIN PUBLIC KEY-----", "")
             .replace("-----END PUBLIC KEY-----", "")
             .replace("-----BEGIN RSA PUBLIC KEY-----", "")
             .replace("-----END RSA PUBLIC KEY-----", "")
-            // Удаляем ВСЕ невидимые символы, включая реальные переносы строк и пробелы
             .replace("\\s".toRegex(), "")
-            // Важно: если сервер прислал "буквальные" \n как текст (из JSON)
             .replace("\\n", "")
             .replace("\\r", "")
             .trim()
 
         val fernetKeyBytes = fernetKeyB64.toByteArray()
 
-        // 2. Декодируем аккуратно
         val peerKeyBytes = try {
-            Base64.decode(cleanKey, Base64.DEFAULT)
+            base64Decode(cleanKey)
         } catch (e: Exception) {
             throw Exception("Base64 decode failed: ${e.message}")
         }
 
         val keyFactory = KeyFactory.getInstance("RSA")
-        // ТУТ происходил вылет (строка 81 в твоем файле)
         val peerPublicKey = keyFactory.generatePublic(X509EncodedKeySpec(peerKeyBytes))
 
         val cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding")
@@ -103,10 +97,11 @@ class CryptoEngine {
         )
         cipher.init(Cipher.ENCRYPT_MODE, peerPublicKey, oaepSpec)
         val encrypted = cipher.doFinal(fernetKeyBytes)
-        return Base64.encodeToString(encrypted, Base64.NO_WRAP)
+        return base64Encode(encrypted)
     }
+
     fun encryptFernet(text: String, keyB64: String): String {
-        val key = Base64.decode(keyB64, Base64.URL_SAFE)
+        val key = base64UrlDecode(keyB64)
         val signingKey = key.copyOfRange(0, 16)
         val encryptionKey = key.copyOfRange(16, 32)
 
@@ -137,15 +132,15 @@ class CryptoEngine {
             .put(hmac)
             .array()
 
-        return Base64.encodeToString(result, Base64.URL_SAFE or Base64.NO_WRAP)
+        return base64UrlEncode(result)
     }
 
     fun decryptFernet(tokenB64: String, keyB64: String): String {
-        val key = Base64.decode(keyB64, Base64.URL_SAFE)
+        val key = base64UrlDecode(keyB64)
         val signingKey = key.copyOfRange(0, 16)
         val encryptionKey = key.copyOfRange(16, 32)
 
-        val token = Base64.decode(tokenB64, Base64.URL_SAFE)
+        val token = base64UrlDecode(tokenB64)
         if (token[0] != 0x80.toByte()) throw Exception("Invalid version")
 
         val hmacReceived = token.copyOfRange(token.size - 32, token.size)
@@ -163,5 +158,43 @@ class CryptoEngine {
         val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
         cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(encryptionKey, "AES"), IvParameterSpec(iv))
         return String(cipher.doFinal(ciphertext))
+    }
+
+    companion object {
+        fun base64Encode(bytes: ByteArray): String {
+            return try {
+                android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                    ?: java.util.Base64.getEncoder().encodeToString(bytes)
+            } catch (e: Throwable) {
+                java.util.Base64.getEncoder().encodeToString(bytes)
+            }
+        }
+
+        fun base64Decode(str: String): ByteArray {
+            return try {
+                android.util.Base64.decode(str, android.util.Base64.DEFAULT)
+                    ?: java.util.Base64.getDecoder().decode(str)
+            } catch (e: Throwable) {
+                java.util.Base64.getDecoder().decode(str.replace("\n", "").replace("\r", "").trim())
+            }
+        }
+
+        fun base64UrlEncode(bytes: ByteArray): String {
+            return try {
+                android.util.Base64.encodeToString(bytes, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP)
+                    ?: java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+            } catch (e: Throwable) {
+                java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+            }
+        }
+
+        fun base64UrlDecode(str: String): ByteArray {
+            return try {
+                android.util.Base64.decode(str, android.util.Base64.URL_SAFE)
+                    ?: java.util.Base64.getUrlDecoder().decode(str)
+            } catch (e: Throwable) {
+                java.util.Base64.getUrlDecoder().decode(str)
+            }
+        }
     }
 }

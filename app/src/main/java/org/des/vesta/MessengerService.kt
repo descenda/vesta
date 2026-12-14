@@ -9,6 +9,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import org.des.vesta.data.AppDatabase
 import org.des.vesta.data.Message
@@ -29,9 +30,13 @@ class MessengerService : Service() {
 
     // Persistent registration info to re-apply on reconnect
     private var regId: String? = null
+    private var regPassword: String? = null
     private var regName: String? = null
     private var regPubKey: String? = null
     private var regAvatar: String? = null
+
+    val isConnected: StateFlow<Boolean>
+        get() = client.isConnected
 
     companion object {
         private val _incomingPackets = MutableSharedFlow<Packet>()
@@ -64,6 +69,7 @@ class MessengerService : Service() {
                     client.sendPacket(Packet(
                         action = "register",
                         id = id,
+                        password = regPassword,
                         name = regName,
                         avatar = regAvatar,
                         pub_key = regPubKey
@@ -164,8 +170,9 @@ class MessengerService : Service() {
 
     suspend fun sendPacket(packet: Packet) = client.sendPacket(packet)
 
-    fun register(id: String, name: String, pubKey: String, avatar: String?) {
+    fun register(id: String, password: String?, name: String, pubKey: String, avatar: String?) {
         regId = id
+        regPassword = password
         regName = name
         regPubKey = pubKey
         regAvatar = avatar
@@ -175,6 +182,7 @@ class MessengerService : Service() {
             client.sendPacket(Packet(
                 action = "register",
                 id = id,
+                password = password,
                 name = name,
                 avatar = avatar,
                 pub_key = pubKey

@@ -33,6 +33,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+        }
+    }
     buildFeatures {
         compose = true
     }
@@ -40,6 +45,9 @@ android {
 
 kotlin {
     jvmToolchain(17)
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
+    }
 }
 
 dependencies {
@@ -71,6 +79,9 @@ dependencies {
     // Location & Coroutines Support
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
+
+    // Inklet UI library
+    implementation(libs.inklet)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
