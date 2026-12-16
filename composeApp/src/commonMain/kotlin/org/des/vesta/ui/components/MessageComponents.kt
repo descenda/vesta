@@ -373,7 +373,12 @@ fun MessageBubble(
         if (isMe) {
             Color(0xFFFFFFFF) // white text on blue
         } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
+            // Incoming dark-surface: use onSurface for high contrast instead of onSurfaceVariant
+            if (isSystemInDarkTheme()) {
+                Color(0xFFFFFFFF) // white on dark gray bubble
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
         }
     } else {
         if (isMe) {
@@ -475,12 +480,11 @@ fun MessageBubble(
                         } else {
                             Modifier
                                 .clip(
-                                    messageBubbleGeometryPath(
-                                        width = metrics.maxWidth + metrics.bubblePadding * 2,
-                                        height =  // we'll estimate based on content; use 24dp per line + padding
-                                        24.dp + metrics.bubblePadding * 2,
-                                        cornerRadius = metrics.cornerRadius,
-                                        isMe = isMe
+                                    RoundedCornerShape(
+                                        topStart = 18.dp,
+                                        topEnd = 18.dp,
+                                        bottomStart = if (isMe) 18.dp else 4.dp,
+                                        bottomEnd = if (isMe) 4.dp else 18.dp
                                     )
                                 )
                                 .background(bubbleColor)
@@ -491,11 +495,11 @@ fun MessageBubble(
                                     } else {
                                         borderStrokeColor
                                     },
-                                    shape = messageBubbleGeometryPath(
-                                        width = metrics.maxWidth + metrics.bubblePadding * 2,
-                                        height = 24.dp + metrics.bubblePadding * 2,
-                                        cornerRadius = metrics.cornerRadius,
-                                        isMe = isMe
+                                    shape = RoundedCornerShape(
+                                        topStart = 18.dp,
+                                        topEnd = 18.dp,
+                                        bottomStart = if (isMe) 18.dp else 4.dp,
+                                        bottomEnd = if (isMe) 4.dp else 18.dp
                                     )
                                 )
                         }
