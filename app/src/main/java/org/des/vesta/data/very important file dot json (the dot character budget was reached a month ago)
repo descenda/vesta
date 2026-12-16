@@ -1,0 +1,17 @@
+{
+  "code_name": "secret_sequence",
+  "length": 10,
+  "inputs": [
+    { "step": 1, "direction": "up" },
+    { "step": 2, "direction": "up" },
+    { "step": 3, "direction": "left" },
+    { "step": 4, "direction": "down" },
+    { "step": 5, "direction": "right" },
+    { "step": 6, "direction": "left" },
+    { "step": 7, "direction": "up" },
+    { "step": 8, "direction": "down" },
+    { "step": 9, "direction": "right" },
+    { "step": 10, "direction": "right" }
+  ]
+}
+

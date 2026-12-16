@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marque / général -->
+    <string name="app_name">vesta</string>
+    <string name="brand_name">VESTA</string>
+    <string name="app_tagline">Messagerie sécurisée sur l’appareil</string>
+    <string name="logo_content_description">Logo de Vesta Messenger</string>
+    <string name="add_new_contact">Ajouter un contact</string>
+    <string name="open_settings">Ouvrir les paramètres</string>
+    <string name="copy_user_id">Copier l’ID utilisateur</string>
+    <string name="copy_password">Copier le mot de passe</string>
+    <string name="id_copied_to_clipboard">ID copié dans le presse-papiers</string>
+    <string name="password_copied_to_clipboard">Mot de passe copié dans le presse-papiers</string>
+    <string name="copied_to_clipboard">Copié dans le presse-papiers</string>
+    <string name="connected_to_server">Connecté au serveur</string>
+    <string name="connecting_to_server">Connexion au serveur...</string>
+    <string name="id_label">ID : %1$s</string>
+    <string name="chat_fallback">Discussion</string>
+    <string name="back_to_chats_list">Retour à la liste des discussions</string>
+    <string name="no_chat_selected">Aucune discussion sélectionnée</string>
+    <string name="select_chat_title">Sélectionnez une discussion pour commencer à envoyer des messages</string>
+    <string name="select_chat_subtitle">Choisissez une conversation dans la barre latérale</string>
+
+    <!-- Ajouter un contact -->
+    <string name="add_contact_title">Ajouter un contact</string>
+    <string name="six_digit_id">ID à 6 chiffres</string>
+    <string name="add">Ajouter</string>
+    <string name="cancel">Annuler</string>
+
+    <!-- Authentification -->
+    <string name="tab_new_account">Nouveau compte</string>
+    <string name="tab_log_in">Se connecter</string>
+    <string name="auth_hint">L’ID et le mot de passe sont attribués automatiquement par le serveur.</string>
+    <string name="display_name_optional">Nom d’affichage (facultatif)</string>
+    <string name="authenticating">Authentification auprès du serveur...</string>
+    <string name="create_account_and_login">Créer un compte et se connecter</string>
+    <string name="six_digit_id_label">ID à 6 chiffres</string>
+    <string name="id_placeholder">p. ex. 1A2B3C</string>
+    <string name="assigned_password">Mot de passe attribué</string>
+    <string name="show_password">Afficher le mot de passe</string>
+    <string name="hide_password">Masquer le mot de passe</string>
+    <string name="logging_in">Connexion...</string>
+    <string name="error_icon">Icône d’erreur</string>
+
+    <!-- Liste des discussions -->
+    <string name="search_chats">Rechercher des discussions</string>
+    <string name="clear_chat_search">Effacer la recherche de discussions</string>
+    <string name="no_chats_icon">Icône aucune discussion</string>
+    <string name="no_chats_yet">Aucune discussion pour l’instant.</string>
+    <string name="no_chats_found">Aucune discussion trouvée.</string>
+    <string name="pinned_chat">Discussion épinglée</string>
+    <string name="draft_label">Brouillon : %1$s</string>
+    <string name="secure_tunnel">Tunnel sécurisé</string>
+    <string name="pending">En attente...</string>
+    <string name="chat_options">Options de la discussion</string>
+    <string name="unpin">Désépingler</string>
+    <string name="pin">Épingler</string>
+    <string name="delete_chat">Supprimer la discussion</string>
+
+    <!-- Panneau de discussion -->
+    <string name="search_messages_placeholder">Rechercher des messages...</string>
+    <string name="close_search">Fermer la recherche</string>
+    <string name="search_messages">Rechercher des messages</string>
+    <string name="scroll_to_bottom">Aller en bas</string>
+    <string name="sticker_time">Heure</string>
+    <string name="sticker_date">Date</string>
+    <string name="sticker_location">Localisation</string>
+    <string name="sticker_battery">Batterie</string>
+    <string name="sticker_device">Appareil</string>
+    <string name="sticker_hello">Bonjour</string>
+    <string name="sticker_status">Statut</string>
+    <string name="close_stickers">Fermer les autocollants</string>
+    <string name="open_stickers">Ouvrir les autocollants</string>
+    <string name="attach_photo">Joindre une photo</string>
+    <string name="choose_image">Choisir une image</string>
+    <string name="send_quick_voice_note">Envoyer une note vocale rapide</string>
+    <string name="greeting_sent">Note vocale de salutation envoyée !</string>
+    <string name="message_placeholder">Message</string>
+    <string name="send_message">Envoyer le message</string>
+    <string name="close">Fermer</string>
+    <string name="full_size_image_preview">Aperçu de l’image en taille réelle</string>
+    <string name="image_processing_failed">Impossible de traiter cette image</string>
+    <string name="location_permission_required">L’autorisation de localisation est requise pour cet autocollant</string>
+
+    <!-- Bulles de messages -->
+    <string name="avatar_description">Avatar du profil de %1$s</string>
+    <string name="sent">Envoyé</string>
+    <string name="shared_photo">Photo partagée</string>
+    <string name="you">Vous</string>
+    <string name="photo">Photo</string>
+    <string name="message_accessibility">%1$s à %2$s : %3$s</string>
+    <string name="open_external_link">Ouvrir un lien externe</string>
+    <string name="open_link_warning">Voulez-vous ouvrir ce lien dans votre navigateur ?</string>
+    <string name="open_link">Ouvrir le lien</string>
+    <string name="sticker_description">Autocollant %1$s : %2$s</string>
+
+    <!-- Paramètres -->
+    <string name="settings">Paramètres</string>
+    <string name="change_profile_picture">Changer la photo de profil</string>
+    <string name="edit_photo">Modifier la photo</string>
+    <string name="your_name">Votre nom</string>
+    <string name="account_credentials">Identifiants du compte</string>
+    <string name="user_id">ID utilisateur</string>
+    <string name="rotate_password">Renouveler le mot de passe</string>
+    <string name="log_out">Se déconnecter</string>
+
+    <!-- Language -->
+    <string name="language">Langue</string>
+    <string name="language_system_default">Système</string>
+    <string name="language_supporting">Modifie la langue de l’application sur cet appareil. « Système » suit les réglages de l’appareil.</string>
+
+    <string name="accessibility_display">Accessibilité et affichage</string>
+    <string name="dark_mode">Mode sombre</string>
+    <string name="high_contrast">Contraste élevé</string>
+    <string name="contrast_system_high">Suit le contraste du système (élevé) ; le bouton force le mode élevé</string>
+    <string name="contrast_system_reduced">Suit le contraste du système (réduit) ; le bouton force le mode élevé</string>
+    <string name="contrast_system_default">Suit le contraste du système ; le bouton force le mode élevé</string>
+    <string name="reduce_motion">Réduire les animations</string>
+    <string name="reduce_motion_supporting">Désactive les animations et le défilement fluide</string>
+    <string name="haptic_feedback">Retour haptique</string>
+    <string name="link_warning">Avertissement de lien</string>
+    <string name="text_scale">Échelle du texte (%1$sx)</string>
+    <string name="text_scale_small">Petite</string>
+    <string name="text_scale_normal">Normale</string>
+    <string name="text_scale_large">Grande</string>
+    <string name="text_scale_xl">Très grande</string>
+    <string name="save">Enregistrer</string>
+    <string name="rotate_password_title">Renouveler le mot de passe ?</string>
+    <string name="rotate_password_message">Le serveur attribuera automatiquement un nouveau mot de passe aléatoire. Votre session actuelle restera active.</string>
+    <string name="rotate_now">Renouveler maintenant</string>
+
+    <!-- Erreurs et avis -->
+    <string name="registration_failed">Échec de l’inscription</string>
+    <string name="id_must_be_six_digits">L’ID doit être un code à 6 chiffres</string>
+    <string name="password_cannot_be_empty">Le mot de passe ne peut pas être vide</string>
+    <string name="invalid_id_or_password">ID ou mot de passe invalide</string>
+    <string name="authentication_failed">Échec de l’authentification</string>
+    <string name="password_rotation_failed">Échec du renouvellement du mot de passe</string>
+    <string name="new_password_assigned">Nouveau mot de passe attribué : %1$s</string>
+    <string name="server_returned_code">Le serveur a renvoyé le code %1$d</string>
+    <string name="registration_invalid_response">Échec de l’inscription : réponse invalide</string>
+    <string name="network_error">Erreur réseau : %1$s</string>
+    <string name="notifications_required">Notifications requises pour la synchronisation</string>
+
+    <!-- Notifications en arrière-plan -->
+    <string name="notification_sent_sticker">A envoyé un autocollant</string>
+    <string name="notification_sent_photo">A envoyé une photo</string>
+    <string name="notification_new_message">Nouveau message</string>
+
+    <!-- Valeurs des autocollants -->
+    <string name="sticker_value_unknown">Inconnu</string>
+    <string name="sticker_value_error">Erreur</string>
+    <string name="sticker_greeting_hello">Bonjour !</string>
+    <string name="sticker_status_secure">Sécurisé</string>
+
+    <!-- Replies and threads -->
+    <string name="reply">Répondre</string>
+    <string name="cancel_reply">Annuler la réponse</string>
+    <string name="reply_to_label">Réponse à %1$s</string>
+    <string name="unknown_sender">Expéditeur inconnu</string>
+    <string name="sticker_preview">Autocollant</string>
+    <string name="citation_accessibility">Message cité de %1$s : %2$s</string>
+    <string name="thread">Fil</string>
+    <string name="thread_replies">%1$d réponses</string>
+    <string name="thread_reply_one">1 réponse</string>
+    <string name="thread_no_replies">Aucune réponse pour l’instant</string>
+
+    <!-- Seasonal themes -->
+    <string name="seasonal_themes">Thèmes saisonniers</string>
+    <string name="seasonal_themes_supporting">Applique une palette de couleurs mensuelle pour les mois de sensibilisation et de patrimoine. Choisissez Automatique ou prévisualisez un thème.</string>
+    <string name="seasonal_theme_automatic">Automatique</string>
+    <string name="seasonal_theme_off">Désactivé</string>
+    <string name="seasonal_theme_active">Actif : %1$s</string>
+    <string name="seasonal_theme_none">Aucun thème saisonnier ce mois-ci</string>
+    <string name="seasonal_theme_off_supporting">Les couleurs saisonnières sont désactivées.</string>
+    <string name="seasonal_theme_veganuary">Veganuary</string>
+    <string name="seasonal_theme_veganuary_description">Alimentation à base de plantes</string>
+    <string name="seasonal_theme_black_history">Mois de l’histoire des Noirs</string>
+    <string name="seasonal_theme_black_history_description">Histoire et patrimoine des communautés noires</string>
+    <string name="seasonal_theme_womens_history">Mois de l’histoire des femmes</string>
+    <string name="seasonal_theme_womens_history_description">Histoire et réalisations des femmes</string>
+    <string name="seasonal_theme_earth_autism">Mois de la Terre et de l’acceptation de l’autisme</string>
+    <string name="seasonal_theme_earth_autism_description">Protection de la Terre et acceptation de l’autisme</string>
+    <string name="seasonal_theme_mental_health">Mois de la sensibilisation à la santé mentale</string>
+    <string name="seasonal_theme_mental_health_description">Sensibilisation et soutien en santé mentale</string>
+    <string name="seasonal_theme_pride">Mois des fiertés</string>
+    <string name="seasonal_theme_pride_description">Droits et culture LGBTQ+</string>
+    <string name="seasonal_theme_plastic_free">Juillet sans plastique</string>
+    <string name="seasonal_theme_plastic_free_description">Moins de plastique, des océans plus propres</string>
+    <string name="seasonal_theme_alzheimers">Mois mondial de la maladie d’Alzheimer</string>
+    <string name="seasonal_theme_alzheimers_description">Sensibilisation et soutien autour de l’Alzheimer</string>
+    <string name="seasonal_theme_breast_cancer">Mois de la sensibilisation au cancer du sein</string>
+    <string name="seasonal_theme_breast_cancer_description">Octobre rose : sensibilisation et soutien</string>
+    <string name="seasonal_theme_movember">Movember</string>
+    <string name="seasonal_theme_movember_description">Sensibilisation à la santé masculine</string>
+
+    <!-- Additional seasonal themes -->
+    <string name="seasonal_theme_winter_frost">Givre d’hiver</string>
+    <string name="seasonal_theme_winter_frost_description">Bleus hivernaux vifs et argent givré</string>
+    <string name="seasonal_theme_back_to_school">Rentrée / Été</string>
+    <string name="seasonal_theme_back_to_school_description">Énergie de fin d’été et de salle de classe</string>
+    <string name="seasonal_theme_international_youth">Jeunesse internationale</string>
+    <string name="seasonal_theme_international_youth_description">Voix des jeunes et avenirs lumineux</string>
+    <string name="seasonal_theme_autumn_literacy">Équinoxe d’automne et alphabétisation</string>
+    <string name="seasonal_theme_autumn_literacy_description">Feuilles d’automne et plaisir de lire</string>
+    <string name="seasonal_theme_halloween">Frissons / Halloween</string>
+    <string name="seasonal_theme_halloween_description">Nuit d’Halloween ludique</string>
+    <string name="seasonal_theme_winter_holidays">Fêtes d’hiver</string>
+    <string name="seasonal_theme_winter_holidays_description">Fêtes vertes, rouges et dorées</string>
+    <string name="seasonal_theme_festive_new_year">Lumières festives / Nouvel An</string>
+    <string name="seasonal_theme_festive_new_year_description">Lumières du Nouvel An et éclat de minuit</string>
+
+    <!-- Canonical Material You theme -->
+    <string name="seasonal_theme_material_you">Material You</string>
+    <string name="seasonal_theme_material_you_description">Typographie Google Sans et couleurs Material You dynamiques</string>
+
+    <!-- April Fools Cupertino theme -->
+    <string name="seasonal_theme_april_fools">Poisson d’avril</string>
+    <string name="seasonal_theme_april_fools_description">Style Cupertino avec typographie Inter</string>
+</resources>

@@ -16,9 +16,10 @@ sqlite = "2.7.1"
 ktor = "3.6.2"
 kotlinxSerialization = "1.9.0"
 kotlinxCoroutines = "1.11.0"
-kotlinxDatetime = "0.6.2"
+kotlinxDatetime = "0.7.1"
 cryptography = "0.6.0"
 materialIcons = "1.7.3"
+cupertino = "0.1.0-alpha04"
 
 junit = "4.13.2"
 
@@ -55,6 +56,8 @@ compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "c
 compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "composeMaterial3" }
 compose-components-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "compose" }
 compose-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "materialIcons" }
+compose-cupertino = { group = "io.github.alexzhirkevich", name = "cupertino", version.ref = "cupertino" }
+compose-cupertino-icons = { group = "io.github.alexzhirkevich", name = "cupertino-icons-extended", version.ref = "cupertino" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

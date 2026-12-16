@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 品牌 / 通用 -->
+    <string name="app_name">vesta</string>
+    <string name="brand_name">VESTA</string>
+    <string name="app_tagline">安全的设备内消息传输</string>
+    <string name="logo_content_description">Vesta Messenger 标志</string>
+    <string name="add_new_contact">添加新联系人</string>
+    <string name="open_settings">打开设置</string>
+    <string name="copy_user_id">复制用户 ID</string>
+    <string name="copy_password">复制密码</string>
+    <string name="id_copied_to_clipboard">ID 已复制到剪贴板</string>
+    <string name="password_copied_to_clipboard">密码已复制到剪贴板</string>
+    <string name="copied_to_clipboard">已复制到剪贴板</string>
+    <string name="connected_to_server">已连接到服务器</string>
+    <string name="connecting_to_server">正在连接服务器……</string>
+    <string name="id_label">ID：%1$s</string>
+    <string name="chat_fallback">聊天</string>
+    <string name="back_to_chats_list">返回聊天列表</string>
+    <string name="no_chat_selected">未选择聊天</string>
+    <string name="select_chat_title">选择一个聊天开始发送消息</string>
+    <string name="select_chat_subtitle">从侧边栏中选择一个对话</string>
+
+    <!-- 添加联系人 -->
+    <string name="add_contact_title">添加联系人</string>
+    <string name="six_digit_id">6 位 ID</string>
+    <string name="add">添加</string>
+    <string name="cancel">取消</string>
+
+    <!-- 身份验证 -->
+    <string name="tab_new_account">新账户</string>
+    <string name="tab_log_in">登录</string>
+    <string name="auth_hint">ID 和密码由服务器自动分配。</string>
+    <string name="display_name_optional">显示名称（可选）</string>
+    <string name="authenticating">正在向服务器进行身份验证……</string>
+    <string name="create_account_and_login">创建账户并登录</string>
+    <string name="six_digit_id_label">6 位 ID</string>
+    <string name="id_placeholder">例如 1A2B3C</string>
+    <string name="assigned_password">分配的密码</string>
+    <string name="show_password">显示密码</string>
+    <string name="hide_password">隐藏密码</string>
+    <string name="logging_in">正在登录……</string>
+    <string name="error_icon">错误图标</string>
+
+    <!-- 聊天列表 -->
+    <string name="search_chats">搜索聊天</string>
+    <string name="clear_chat_search">清除聊天搜索</string>
+    <string name="no_chats_icon">无聊天图标</string>
+    <string name="no_chats_yet">尚无聊天。</string>
+    <string name="no_chats_found">未找到聊天。</string>
+    <string name="pinned_chat">已置顶聊天</string>
+    <string name="draft_label">草稿：%1$s</string>
+    <string name="secure_tunnel">安全通道</string>
+    <string name="pending">等待中……</string>
+    <string name="chat_options">聊天选项</string>
+    <string name="unpin">取消置顶</string>
+    <string name="pin">置顶</string>
+    <string name="delete_chat">删除聊天</string>
+
+    <!-- 聊天面板 -->
+    <string name="search_messages_placeholder">搜索消息……</string>
+    <string name="close_search">关闭搜索</string>
+    <string name="search_messages">搜索消息</string>
+    <string name="scroll_to_bottom">滚动到底部</string>
+    <string name="sticker_time">时间</string>
+    <string name="sticker_date">日期</string>
+    <string name="sticker_location">位置</string>
+    <string name="sticker_battery">电池</string>
+    <string name="sticker_device">设备</string>
+    <string name="sticker_hello">你好</string>
+    <string name="sticker_status">状态</string>
+    <string name="close_stickers">关闭贴纸</string>
+    <string name="open_stickers">打开贴纸</string>
+    <string name="attach_photo">附加照片</string>
+    <string name="choose_image">选择图片</string>
+    <string name="send_quick_voice_note">发送快速语音消息</string>
+    <string name="greeting_sent">问候语音已发送！</string>
+    <string name="message_placeholder">消息</string>
+    <string name="send_message">发送消息</string>
+    <string name="close">关闭</string>
+    <string name="full_size_image_preview">全尺寸图片预览</string>
+    <string name="image_processing_failed">无法处理该图片</string>
+    <string name="location_permission_required">此贴纸需要位置权限</string>
+
+    <!-- 消息气泡 -->
+    <string name="avatar_description">%1$s 的个人头像</string>
+    <string name="sent">已发送</string>
+    <string name="shared_photo">共享照片</string>
+    <string name="you">你</string>
+    <string name="photo">照片</string>
+    <string name="message_accessibility">%1$s 于 %2$s：%3$s</string>
+    <string name="open_external_link">打开外部链接</string>
+    <string name="open_link_warning">要在浏览器中打开此链接吗？</string>
+    <string name="open_link">打开链接</string>
+    <string name="sticker_description">贴纸 %1$s：%2$s</string>
+
+    <!-- 设置 -->
+    <string name="settings">设置</string>
+    <string name="change_profile_picture">更改个人资料照片</string>
+    <string name="edit_photo">编辑照片</string>
+    <string name="your_name">你的名字</string>
+    <string name="account_credentials">账户凭据</string>
+    <string name="user_id">用户 ID</string>
+    <string name="rotate_password">更换密码</string>
+    <string name="log_out">退出登录</string>
+
+    <!-- Language -->
+    <string name="language">语言</string>
+    <string name="language_system_default">系统默认</string>
+    <string name="language_supporting">更改此设备上的应用语言。“系统默认”会跟随设备设置。</string>
+
+    <string name="accessibility_display">辅助功能与显示</string>
+    <string name="dark_mode">深色模式</string>
+    <string name="high_contrast">高对比度</string>
+    <string name="contrast_system_high">跟随系统对比度（高）；开关强制启用高对比度</string>
+    <string name="contrast_system_reduced">跟随系统对比度（降低）；开关强制启用高对比度</string>
+    <string name="contrast_system_default">跟随系统对比度；开关强制启用高对比度</string>
+    <string name="reduce_motion">减少动态效果</string>
+    <string name="reduce_motion_supporting">关闭动画和平滑滚动</string>
+    <string name="haptic_feedback">触感反馈</string>
+    <string name="link_warning">链接警告</string>
+    <string name="text_scale">文字缩放（%1$s 倍）</string>
+    <string name="text_scale_small">小</string>
+    <string name="text_scale_normal">标准</string>
+    <string name="text_scale_large">大</string>
+    <string name="text_scale_xl">特大</string>
+    <string name="save">保存</string>
+    <string name="rotate_password_title">更换密码？</string>
+    <string name="rotate_password_message">服务器将自动分配一个新的随机密码。你当前的会话将保持活动状态。</string>
+    <string name="rotate_now">立即更换</string>
+
+    <!-- 错误与提示 -->
+    <string name="registration_failed">注册失败</string>
+    <string name="id_must_be_six_digits">ID 必须为 6 位代码</string>
+    <string name="password_cannot_be_empty">密码不能为空</string>
+    <string name="invalid_id_or_password">ID 或密码无效</string>
+    <string name="authentication_failed">身份验证失败</string>
+    <string name="password_rotation_failed">更换密码失败</string>
+    <string name="new_password_assigned">已分配新密码：%1$s</string>
+    <string name="server_returned_code">服务器返回代码 %1$d</string>
+    <string name="registration_invalid_response">注册失败：响应无效</string>
+    <string name="network_error">网络错误：%1$s</string>
+    <string name="notifications_required">同步需要通知权限</string>
+
+    <!-- 后台通知 -->
+    <string name="notification_sent_sticker">发送了一个贴纸</string>
+    <string name="notification_sent_photo">发送了一张照片</string>
+    <string name="notification_new_message">新消息</string>
+
+    <!-- 贴纸值 -->
+    <string name="sticker_value_unknown">未知</string>
+    <string name="sticker_value_error">错误</string>
+    <string name="sticker_greeting_hello">你好！</string>
+    <string name="sticker_status_secure">安全</string>
+
+    <!-- Replies and threads -->
+    <string name="reply">回复</string>
+    <string name="cancel_reply">取消回复</string>
+    <string name="reply_to_label">回复 %1$s</string>
+    <string name="unknown_sender">未知发件人</string>
+    <string name="sticker_preview">贴纸</string>
+    <string name="citation_accessibility">引用自 %1$s 的消息：%2$s</string>
+    <string name="thread">话题</string>
+    <string name="thread_replies">%1$d 条回复</string>
+    <string name="thread_reply_one">1 条回复</string>
+    <string name="thread_no_replies">暂无回复</string>
+
+    <!-- Seasonal themes -->
+    <string name="seasonal_themes">季节性主题</string>
+    <string name="seasonal_themes_supporting">为宣传与传承月份应用每月配色。选择“自动”或预览主题。</string>
+    <string name="seasonal_theme_automatic">自动</string>
+    <string name="seasonal_theme_off">关闭</string>
+    <string name="seasonal_theme_active">当前：%1$s</string>
+    <string name="seasonal_theme_none">本月没有季节性主题</string>
+    <string name="seasonal_theme_off_supporting">季节性颜色已关闭。</string>
+    <string name="seasonal_theme_veganuary">纯素一月</string>
+    <string name="seasonal_theme_veganuary_description">植物性生活方式</string>
+    <string name="seasonal_theme_black_history">黑人历史月</string>
+    <string name="seasonal_theme_black_history_description">黑人历史与文化遗产</string>
+    <string name="seasonal_theme_womens_history">女性历史月</string>
+    <string name="seasonal_theme_womens_history_description">女性历史与成就</string>
+    <string name="seasonal_theme_earth_autism">地球月与自闭症接纳</string>
+    <string name="seasonal_theme_earth_autism_description">关爱地球，接纳自闭症</string>
+    <string name="seasonal_theme_mental_health">心理健康意识月</string>
+    <string name="seasonal_theme_mental_health_description">心理健康意识与支持</string>
+    <string name="seasonal_theme_pride">骄傲月</string>
+    <string name="seasonal_theme_pride_description">LGBTQ+ 权利与文化</string>
+    <string name="seasonal_theme_plastic_free">无塑七月</string>
+    <string name="seasonal_theme_plastic_free_description">减少塑料，洁净海洋</string>
+    <string name="seasonal_theme_alzheimers">世界阿尔茨海默病月</string>
+    <string name="seasonal_theme_alzheimers_description">阿尔茨海默病意识与支持</string>
+    <string name="seasonal_theme_breast_cancer">乳腺癌防治宣传月</string>
+    <string name="seasonal_theme_breast_cancer_description">粉红十月：宣传与支持</string>
+    <string name="seasonal_theme_movember">胡子月</string>
+    <string name="seasonal_theme_movember_description">男性健康意识</string>
+
+    <!-- Additional seasonal themes -->
+    <string name="seasonal_theme_winter_frost">冬日霜雪</string>
+    <string name="seasonal_theme_winter_frost_description">清冽冬日蓝调与霜白银辉</string>
+    <string name="seasonal_theme_back_to_school">返校 / 夏日</string>
+    <string name="seasonal_theme_back_to_school_description">夏末与课堂活力</string>
+    <string name="seasonal_theme_international_youth">国际青年</string>
+    <string name="seasonal_theme_international_youth_description">青年之声与光明未来</string>
+    <string name="seasonal_theme_autumn_literacy">秋分与阅读</string>
+    <string name="seasonal_theme_autumn_literacy_description">秋叶与阅读之乐</string>
+    <string name="seasonal_theme_halloween">惊悚 / 万圣节</string>
+    <string name="seasonal_theme_halloween_description">趣味万圣节之夜</string>
+    <string name="seasonal_theme_winter_holidays">冬季节日</string>
+    <string name="seasonal_theme_winter_holidays_description">常青、红金节日氛围</string>
+    <string name="seasonal_theme_festive_new_year">节日灯火 / 新年</string>
+    <string name="seasonal_theme_festive_new_year_description">新年灯火与午夜璀璨</string>
+
+    <!-- Canonical Material You theme -->
+    <string name="seasonal_theme_material_you">Material You</string>
+    <string name="seasonal_theme_material_you_description">Google Sans 字体与动态 Material You 配色</string>
+
+    <!-- April Fools Cupertino theme -->
+    <string name="seasonal_theme_april_fools">愚人节</string>
+    <string name="seasonal_theme_april_fools_description">Cupertino 风格与 Inter 字体</string>
+</resources>

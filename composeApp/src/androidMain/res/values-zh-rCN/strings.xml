@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">vesta</string>
+    <string name="channel_service_name">Vesta 服务</string>
+    <string name="channel_messages_name">新消息</string>
+    <string name="service_active_title">Vesta 正在运行</string>
+    <string name="service_active_text">正在等待接收安全消息……</string>
+</resources>

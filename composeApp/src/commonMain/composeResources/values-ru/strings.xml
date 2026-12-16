@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Бренд / общее -->
+    <string name="app_name">vesta</string>
+    <string name="brand_name">VESTA</string>
+    <string name="app_tagline">Безопасный обмен сообщениями на устройстве</string>
+    <string name="logo_content_description">Логотип Vesta Messenger</string>
+    <string name="add_new_contact">Добавить контакт</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="copy_user_id">Скопировать ID пользователя</string>
+    <string name="copy_password">Скопировать пароль</string>
+    <string name="id_copied_to_clipboard">ID скопирован в буфер обмена</string>
+    <string name="password_copied_to_clipboard">Пароль скопирован в буфер обмена</string>
+    <string name="copied_to_clipboard">Скопировано в буфер обмена</string>
+    <string name="connected_to_server">Подключено к серверу</string>
+    <string name="connecting_to_server">Подключение к серверу...</string>
+    <string name="id_label">ID: %1$s</string>
+    <string name="chat_fallback">Чат</string>
+    <string name="back_to_chats_list">Назад к списку чатов</string>
+    <string name="no_chat_selected">Чат не выбран</string>
+    <string name="select_chat_title">Выберите чат, чтобы начать общение</string>
+    <string name="select_chat_subtitle">Выберите беседу на боковой панели</string>
+
+    <!-- Добавление контакта -->
+    <string name="add_contact_title">Добавить контакт</string>
+    <string name="six_digit_id">6-значный ID</string>
+    <string name="add">Добавить</string>
+    <string name="cancel">Отмена</string>
+
+    <!-- Аутентификация -->
+    <string name="tab_new_account">Новый аккаунт</string>
+    <string name="tab_log_in">Войти</string>
+    <string name="auth_hint">ID и пароль назначаются сервером автоматически.</string>
+    <string name="display_name_optional">Имя (необязательно)</string>
+    <string name="authenticating">Аутентификация на сервере...</string>
+    <string name="create_account_and_login">Создать аккаунт и войти</string>
+    <string name="six_digit_id_label">6-значный ID</string>
+    <string name="id_placeholder">например, 1A2B3C</string>
+    <string name="assigned_password">Назначенный пароль</string>
+    <string name="show_password">Показать пароль</string>
+    <string name="hide_password">Скрыть пароль</string>
+    <string name="logging_in">Вход...</string>
+    <string name="error_icon">Значок ошибки</string>
+
+    <!-- Список чатов -->
+    <string name="search_chats">Поиск чатов</string>
+    <string name="clear_chat_search">Очистить поиск чатов</string>
+    <string name="no_chats_icon">Значок отсутствия чатов</string>
+    <string name="no_chats_yet">Чатов пока нет.</string>
+    <string name="no_chats_found">Чаты не найдены.</string>
+    <string name="pinned_chat">Закреплённый чат</string>
+    <string name="draft_label">Черновик: %1$s</string>
+    <string name="secure_tunnel">Защищённый канал</string>
+    <string name="pending">Ожидание...</string>
+    <string name="chat_options">Параметры чата</string>
+    <string name="unpin">Открепить</string>
+    <string name="pin">Закрепить</string>
+    <string name="delete_chat">Удалить чат</string>
+
+    <!-- Панель чата -->
+    <string name="search_messages_placeholder">Поиск сообщений...</string>
+    <string name="close_search">Закрыть поиск</string>
+    <string name="search_messages">Поиск сообщений</string>
+    <string name="scroll_to_bottom">Прокрутить вниз</string>
+    <string name="sticker_time">Время</string>
+    <string name="sticker_date">Дата</string>
+    <string name="sticker_location">Местоположение</string>
+    <string name="sticker_battery">Батарея</string>
+    <string name="sticker_device">Устройство</string>
+    <string name="sticker_hello">Привет</string>
+    <string name="sticker_status">Статус</string>
+    <string name="close_stickers">Закрыть стикеры</string>
+    <string name="open_stickers">Открыть стикеры</string>
+    <string name="attach_photo">Прикрепить фото</string>
+    <string name="choose_image">Выберите изображение</string>
+    <string name="send_quick_voice_note">Отправить голосовое сообщение</string>
+    <string name="greeting_sent">Приветствие отправлено!</string>
+    <string name="message_placeholder">Сообщение</string>
+    <string name="send_message">Отправить сообщение</string>
+    <string name="close">Закрыть</string>
+    <string name="full_size_image_preview">Просмотр изображения в полном размере</string>
+    <string name="image_processing_failed">Не удалось обработать изображение</string>
+    <string name="location_permission_required">Для этого стикера требуется разрешение на геопозицию</string>
+
+    <!-- Пузыри сообщений -->
+    <string name="avatar_description">Аватар пользователя %1$s</string>
+    <string name="sent">Отправлено</string>
+    <string name="shared_photo">Отправленное фото</string>
+    <string name="you">Вы</string>
+    <string name="photo">Фото</string>
+    <string name="message_accessibility">%1$s, %2$s: %3$s</string>
+    <string name="open_external_link">Открыть внешнюю ссылку</string>
+    <string name="open_link_warning">Открыть эту ссылку в браузере?</string>
+    <string name="open_link">Открыть ссылку</string>
+    <string name="sticker_description">Стикер %1$s: %2$s</string>
+
+    <!-- Настройки -->
+    <string name="settings">Настройки</string>
+    <string name="change_profile_picture">Изменить фото профиля</string>
+    <string name="edit_photo">Изменить фото</string>
+    <string name="your_name">Ваше имя</string>
+    <string name="account_credentials">Данные аккаунта</string>
+    <string name="user_id">ID пользователя</string>
+    <string name="rotate_password">Сменить пароль</string>
+    <string name="log_out">Выйти</string>
+
+    <!-- Language -->
+    <string name="language">Язык</string>
+    <string name="language_system_default">Как в системе</string>
+    <string name="language_supporting">Меняет язык приложения на этом устройстве. «Как в системе» следует настройкам устройства.</string>
+
+    <string name="accessibility_display">Доступность и отображение</string>
+    <string name="dark_mode">Тёмная тема</string>
+    <string name="high_contrast">Высокий контраст</string>
+    <string name="contrast_system_high">Учитывается системный контраст (высокий); переключатель принудительно включает высокий</string>
+    <string name="contrast_system_reduced">Учитывается системный контраст (пониженный); переключатель принудительно включает высокий</string>
+    <string name="contrast_system_default">Учитывается системный контраст; переключатель принудительно включает высокий</string>
+    <string name="reduce_motion">Уменьшить движение</string>
+    <string name="reduce_motion_supporting">Отключает анимации и плавную прокрутку</string>
+    <string name="haptic_feedback">Тактильная отдача</string>
+    <string name="link_warning">Предупреждение о ссылках</string>
+    <string name="text_scale">Масштаб текста (%1$sx)</string>
+    <string name="text_scale_small">Малый</string>
+    <string name="text_scale_normal">Обычный</string>
+    <string name="text_scale_large">Крупный</string>
+    <string name="text_scale_xl">Очень крупный</string>
+    <string name="save">Сохранить</string>
+    <string name="rotate_password_title">Сменить пароль?</string>
+    <string name="rotate_password_message">Сервер автоматически назначит новый случайный пароль. Текущая сессия останется активной.</string>
+    <string name="rotate_now">Сменить сейчас</string>
+
+    <!-- Ошибки и уведомления -->
+    <string name="registration_failed">Не удалось зарегистрироваться</string>
+    <string name="id_must_be_six_digits">ID должен состоять из 6 символов</string>
+    <string name="password_cannot_be_empty">Пароль не может быть пустым</string>
+    <string name="invalid_id_or_password">Неверный ID или пароль</string>
+    <string name="authentication_failed">Не удалось пройти аутентификацию</string>
+    <string name="password_rotation_failed">Не удалось сменить пароль</string>
+    <string name="new_password_assigned">Назначен новый пароль: %1$s</string>
+    <string name="server_returned_code">Сервер вернул код %1$d</string>
+    <string name="registration_invalid_response">Не удалось зарегистрироваться: неверный ответ</string>
+    <string name="network_error">Ошибка сети: %1$s</string>
+    <string name="notifications_required">Для синхронизации требуется разрешение на уведомления</string>
+
+    <!-- Фоновые уведомления -->
+    <string name="notification_sent_sticker">Отправлен стикер</string>
+    <string name="notification_sent_photo">Отправлено фото</string>
+    <string name="notification_new_message">Новое сообщение</string>
+
+    <!-- Значения стикеров -->
+    <string name="sticker_value_unknown">Неизвестно</string>
+    <string name="sticker_value_error">Ошибка</string>
+    <string name="sticker_greeting_hello">Привет!</string>
+    <string name="sticker_status_secure">Защищено</string>
+
+    <!-- Replies and threads -->
+    <string name="reply">Ответить</string>
+    <string name="cancel_reply">Отменить ответ</string>
+    <string name="reply_to_label">Ответ %1$s</string>
+    <string name="unknown_sender">Неизвестный отправитель</string>
+    <string name="sticker_preview">Стикер</string>
+    <string name="citation_accessibility">Цитата сообщения от %1$s: %2$s</string>
+    <string name="thread">Ветка</string>
+    <string name="thread_replies">Ответов: %1$d</string>
+    <string name="thread_reply_one">1 ответ</string>
+    <string name="thread_no_replies">Ответов пока нет</string>
+
+    <!-- Seasonal themes -->
+    <string name="seasonal_themes">Сезонные темы</string>
+    <string name="seasonal_themes_supporting">Ежемесячная цветовая палитра к месяцам осведомлённости и наследия. Выберите «Автоматически» или примерьте тему.</string>
+    <string name="seasonal_theme_automatic">Автоматически</string>
+    <string name="seasonal_theme_off">Выключено</string>
+    <string name="seasonal_theme_active">Активно: %1$s</string>
+    <string name="seasonal_theme_none">В этом месяце сезонной темы нет</string>
+    <string name="seasonal_theme_off_supporting">Сезонные цвета отключены.</string>
+    <string name="seasonal_theme_veganuary">Вегануари</string>
+    <string name="seasonal_theme_veganuary_description">Растительное питание</string>
+    <string name="seasonal_theme_black_history">Месяц истории чернокожих</string>
+    <string name="seasonal_theme_black_history_description">История и наследие чернокожих сообществ</string>
+    <string name="seasonal_theme_womens_history">Месяц женской истории</string>
+    <string name="seasonal_theme_womens_history_description">История и достижения женщин</string>
+    <string name="seasonal_theme_earth_autism">Месяц Земли и принятия аутизма</string>
+    <string name="seasonal_theme_earth_autism_description">Забота о Земле и принятие аутизма</string>
+    <string name="seasonal_theme_mental_health">Месяц осведомлённости о психическом здоровье</string>
+    <string name="seasonal_theme_mental_health_description">Психическое здоровье и поддержка</string>
+    <string name="seasonal_theme_pride">Месяц гордости</string>
+    <string name="seasonal_theme_pride_description">Права и культура ЛГБТК+</string>
+    <string name="seasonal_theme_plastic_free">Июль без пластика</string>
+    <string name="seasonal_theme_plastic_free_description">Меньше пластика — чище океаны</string>
+    <string name="seasonal_theme_alzheimers">Всемирный месяц болезни Альцгеймера</string>
+    <string name="seasonal_theme_alzheimers_description">Осведомлённость и поддержка при болезни Альцгеймера</string>
+    <string name="seasonal_theme_breast_cancer">Месяц осведомлённости о раке груди</string>
+    <string name="seasonal_theme_breast_cancer_description">Розовый октябрь: осведомлённость и поддержка</string>
+    <string name="seasonal_theme_movember">Мовембер</string>
+    <string name="seasonal_theme_movember_description">Осведомлённость о мужском здоровье</string>
+
+    <!-- Additional seasonal themes -->
+    <string name="seasonal_theme_winter_frost">Зимний мороз</string>
+    <string name="seasonal_theme_winter_frost_description">Морозные синие оттенки и серебристый иней</string>
+    <string name="seasonal_theme_back_to_school">Снова в школу / Лето</string>
+    <string name="seasonal_theme_back_to_school_description">Энергия конца лета и школьных будней</string>
+    <string name="seasonal_theme_international_youth">Международный день молодёжи</string>
+    <string name="seasonal_theme_international_youth_description">Голоса молодёжи и светлое будущее</string>
+    <string name="seasonal_theme_autumn_literacy">Осеннее равноденствие и грамотность</string>
+    <string name="seasonal_theme_autumn_literacy_description">Осенние листья и радость чтения</string>
+    <string name="seasonal_theme_halloween">Мистика / Хэллоуин</string>
+    <string name="seasonal_theme_halloween_description">Игривая ночь Хэллоуина</string>
+    <string name="seasonal_theme_winter_holidays">Зимние праздники</string>
+    <string name="seasonal_theme_winter_holidays_description">Вечнозелёные, красные и золотые праздники</string>
+    <string name="seasonal_theme_festive_new_year">Праздничные огни / Новый год</string>
+    <string name="seasonal_theme_festive_new_year_description">Огни Нового года и полуночное сияние</string>
+
+    <!-- Canonical Material You theme -->
+    <string name="seasonal_theme_material_you">Material You</string>
+    <string name="seasonal_theme_material_you_description">Шрифт Google Sans и динамические цвета Material You</string>
+
+    <!-- April Fools Cupertino theme -->
+    <string name="seasonal_theme_april_fools">День смеха</string>
+    <string name="seasonal_theme_april_fools_description">Стиль Cupertino со шрифтом Inter</string>
+</resources>

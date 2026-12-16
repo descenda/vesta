@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand / general -->
+    <string name="app_name">vesta</string>
+    <string name="brand_name">VESTA</string>
+    <string name="app_tagline">Secure On-Device Messaging</string>
+    <string name="logo_content_description">Vesta Messenger Logo</string>
+    <string name="add_new_contact">Add new contact</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="copy_user_id">Copy User ID</string>
+    <string name="copy_password">Copy Password</string>
+    <string name="id_copied_to_clipboard">ID copied to clipboard</string>
+    <string name="password_copied_to_clipboard">Password copied to clipboard</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="connected_to_server">Connected to server</string>
+    <string name="connecting_to_server">Connecting to server...</string>
+    <string name="id_label">ID: %1$s</string>
+    <string name="chat_fallback">Chat</string>
+    <string name="back_to_chats_list">Back to chats list</string>
+    <string name="no_chat_selected">No chat selected</string>
+    <string name="select_chat_title">Select a chat to start messaging</string>
+    <string name="select_chat_subtitle">Choose a conversation from the sidebar</string>
+
+    <!-- Add contact -->
+    <string name="add_contact_title">Add Contact</string>
+    <string name="six_digit_id">6-digit ID</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Authentication -->
+    <string name="tab_new_account">New Account</string>
+    <string name="tab_log_in">Log In</string>
+    <string name="auth_hint">ID and Password are assigned automatically by the server.</string>
+    <string name="display_name_optional">Display Name (Optional)</string>
+    <string name="authenticating">Authenticating with server...</string>
+    <string name="create_account_and_login">Create Account and Log In</string>
+    <string name="six_digit_id_label">6-Digit ID</string>
+    <string name="id_placeholder">e.g. 1A2B3C</string>
+    <string name="assigned_password">Assigned Password</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="logging_in">Logging in...</string>
+    <string name="error_icon">Error icon</string>
+
+    <!-- Chat list -->
+    <string name="search_chats">Search chats</string>
+    <string name="clear_chat_search">Clear chat search</string>
+    <string name="no_chats_icon">No chats icon</string>
+    <string name="no_chats_yet">No chats yet.</string>
+    <string name="no_chats_found">No chats found.</string>
+    <string name="pinned_chat">Pinned chat</string>
+    <string name="draft_label">Draft: %1$s</string>
+    <string name="secure_tunnel">Secure Tunnel</string>
+    <string name="pending">Pending...</string>
+    <string name="chat_options">Chat Options</string>
+    <string name="unpin">Unpin</string>
+    <string name="pin">Pin</string>
+    <string name="delete_chat">Delete Chat</string>
+
+    <!-- Chat pane -->
+    <string name="search_messages_placeholder">Search messages...</string>
+    <string name="close_search">Close search</string>
+    <string name="search_messages">Search messages</string>
+    <string name="scroll_to_bottom">Scroll to bottom</string>
+    <string name="sticker_time">Time</string>
+    <string name="sticker_date">Date</string>
+    <string name="sticker_location">Location</string>
+    <string name="sticker_battery">Battery</string>
+    <string name="sticker_device">Device</string>
+    <string name="sticker_hello">Hello</string>
+    <string name="sticker_status">Status</string>
+    <string name="close_stickers">Close stickers</string>
+    <string name="open_stickers">Open stickers</string>
+    <string name="attach_photo">Attach photo</string>
+    <string name="choose_image">Choose image</string>
+    <string name="send_quick_voice_note">Send quick voice note</string>
+    <string name="greeting_sent">Sent greeting audio note!</string>
+    <string name="message_placeholder">Message</string>
+    <string name="send_message">Send message</string>
+    <string name="close">Close</string>
+    <string name="full_size_image_preview">Full size image preview</string>
+    <string name="image_processing_failed">Could not process that image</string>
+    <string name="location_permission_required">Location permission is required for this sticker</string>
+
+    <!-- Message bubbles -->
+    <string name="avatar_description">Profile avatar for %1$s</string>
+    <string name="sent">Sent</string>
+    <string name="shared_photo">Shared photo</string>
+    <string name="you">You</string>
+    <string name="photo">Photo</string>
+    <string name="message_accessibility">%1$s at %2$s: %3$s</string>
+    <string name="open_external_link">Open External Link</string>
+    <string name="open_link_warning">Do you want to open this link in your browser?</string>
+    <string name="open_link">Open Link</string>
+    <string name="sticker_description">Sticker %1$s: %2$s</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="change_profile_picture">Change profile picture</string>
+    <string name="edit_photo">Edit photo</string>
+    <string name="your_name">Your Name</string>
+    <string name="account_credentials">Account Credentials</string>
+    <string name="user_id">User ID</string>
+    <string name="rotate_password">Rotate Password</string>
+    <string name="log_out">Log Out</string>
+
+    <!-- Language -->
+    <string name="language">Language</string>
+    <string name="language_system_default">System default</string>
+    <string name="language_supporting">Changes the app language on this device. System default follows your device settings.</string>
+
+    <string name="accessibility_display">Accessibility and Display</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="high_contrast">High Contrast</string>
+    <string name="contrast_system_high">Follows system contrast (high); toggle forces high</string>
+    <string name="contrast_system_reduced">Follows system contrast (reduced); toggle forces high</string>
+    <string name="contrast_system_default">Follows system contrast; toggle forces high</string>
+    <string name="reduce_motion">Reduce Motion</string>
+    <string name="reduce_motion_supporting">Disables animations and smooth scrolling</string>
+    <string name="haptic_feedback">Haptic Feedback</string>
+    <string name="link_warning">Link Warning</string>
+    <string name="text_scale">Text Scale (%1$sx)</string>
+    <string name="text_scale_small">Small</string>
+    <string name="text_scale_normal">Normal</string>
+    <string name="text_scale_large">Large</string>
+    <string name="text_scale_xl">XL</string>
+    <string name="save">Save</string>
+    <string name="rotate_password_title">Rotate Password?</string>
+    <string name="rotate_password_message">The server will auto-assign a new random password. Your current session will remain active.</string>
+    <string name="rotate_now">Rotate Now</string>
+
+    <!-- Business errors and notices -->
+    <string name="registration_failed">Registration failed</string>
+    <string name="id_must_be_six_digits">ID must be a 6-digit code</string>
+    <string name="password_cannot_be_empty">Password cannot be empty</string>
+    <string name="invalid_id_or_password">Invalid ID or password</string>
+    <string name="authentication_failed">Authentication failed</string>
+    <string name="password_rotation_failed">Password rotation failed</string>
+    <string name="new_password_assigned">New password assigned: %1$s</string>
+    <string name="server_returned_code">Server returned code %1$d</string>
+    <string name="registration_invalid_response">Registration failed: invalid response</string>
+    <string name="network_error">Network error: %1$s</string>
+    <string name="notifications_required">Notifications required for sync</string>
+
+    <!-- Background notifications -->
+    <string name="notification_sent_sticker">Sent a sticker</string>
+    <string name="notification_sent_photo">Sent a photo</string>
+    <string name="notification_new_message">New message</string>
+
+    <!-- Sticker values -->
+    <string name="sticker_value_unknown">Unknown</string>
+    <string name="sticker_value_error">Error</string>
+    <string name="sticker_greeting_hello">Hello!</string>
+    <string name="sticker_status_secure">Secure</string>
+
+    <!-- Replies and threads -->
+    <string name="reply">Reply</string>
+    <string name="cancel_reply">Cancel reply</string>
+    <string name="reply_to_label">Replying to %1$s</string>
+    <string name="unknown_sender">Unknown sender</string>
+    <string name="sticker_preview">Sticker</string>
+    <string name="citation_accessibility">Quoted message from %1$s: %2$s</string>
+    <string name="thread">Thread</string>
+    <string name="thread_replies">%1$d replies</string>
+    <string name="thread_reply_one">1 reply</string>
+    <string name="thread_no_replies">No replies yet</string>
+
+    <!-- Seasonal themes -->
+    <string name="seasonal_themes">Seasonal themes</string>
+    <string name="seasonal_themes_supporting">Applies a monthly color palette for awareness and heritage months. Choose Automatic or preview a theme.</string>
+    <string name="seasonal_theme_automatic">Automatic</string>
+    <string name="seasonal_theme_off">Off</string>
+    <string name="seasonal_theme_active">Active: %1$s</string>
+    <string name="seasonal_theme_none">No seasonal theme this month</string>
+    <string name="seasonal_theme_off_supporting">Seasonal colors are turned off.</string>
+    <string name="seasonal_theme_veganuary">Veganuary</string>
+    <string name="seasonal_theme_veganuary_description">Plant-based living</string>
+    <string name="seasonal_theme_black_history">Black History Month</string>
+    <string name="seasonal_theme_black_history_description">Black history and heritage</string>
+    <string name="seasonal_theme_womens_history">Women’s History Month</string>
+    <string name="seasonal_theme_womens_history_description">Women’s history and achievements</string>
+    <string name="seasonal_theme_earth_autism">Earth Month &amp; Autism Acceptance</string>
+    <string name="seasonal_theme_earth_autism_description">Earth care and autism acceptance</string>
+    <string name="seasonal_theme_mental_health">Mental Health Awareness Month</string>
+    <string name="seasonal_theme_mental_health_description">Mental health awareness and support</string>
+    <string name="seasonal_theme_pride">Pride Month</string>
+    <string name="seasonal_theme_pride_description">LGBTQ+ rights and culture</string>
+    <string name="seasonal_theme_plastic_free">Plastic Free July</string>
+    <string name="seasonal_theme_plastic_free_description">Less plastic, cleaner oceans</string>
+    <string name="seasonal_theme_alzheimers">World Alzheimer’s Month</string>
+    <string name="seasonal_theme_alzheimers_description">Alzheimer’s awareness and support</string>
+    <string name="seasonal_theme_breast_cancer">Breast Cancer Awareness Month</string>
+    <string name="seasonal_theme_breast_cancer_description">Pink October awareness and support</string>
+    <string name="seasonal_theme_movember">Movember</string>
+    <string name="seasonal_theme_movember_description">Men’s health awareness</string>
+
+    <!-- Additional seasonal themes -->
+    <string name="seasonal_theme_winter_frost">Winter Frost</string>
+    <string name="seasonal_theme_winter_frost_description">Crisp winter blues and frosty silver</string>
+    <string name="seasonal_theme_back_to_school">Back to School / Summer</string>
+    <string name="seasonal_theme_back_to_school_description">Late-summer classroom energy</string>
+    <string name="seasonal_theme_international_youth">International Youth</string>
+    <string name="seasonal_theme_international_youth_description">Youth voices and bright futures</string>
+    <string name="seasonal_theme_autumn_literacy">Autumn Equinox &amp; Literacy</string>
+    <string name="seasonal_theme_autumn_literacy_description">Autumn leaves and the joy of reading</string>
+    <string name="seasonal_theme_halloween">Spooky / Halloween</string>
+    <string name="seasonal_theme_halloween_description">Playful Halloween night</string>
+    <string name="seasonal_theme_winter_holidays">Winter Holidays</string>
+    <string name="seasonal_theme_winter_holidays_description">Evergreen, red, and gold festivities</string>
+    <string name="seasonal_theme_festive_new_year">Festive Lights / New Year</string>
+    <string name="seasonal_theme_festive_new_year_description">New Year lights and midnight sparkle</string>
+
+    <!-- Canonical Material You theme -->
+    <string name="seasonal_theme_material_you">Material You</string>
+    <string name="seasonal_theme_material_you_description">Google Sans typography with dynamic Material You colors</string>
+
+    <!-- April Fools Cupertino theme -->
+    <string name="seasonal_theme_april_fools">April Fools</string>
+    <string name="seasonal_theme_april_fools_description">Cupertino style with Inter typography</string>
+</resources>
