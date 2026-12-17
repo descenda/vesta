@@ -23,6 +23,9 @@ data class Chat(
     val displayName: String?,
     val avatar: String? = null,
     val bio: String? = null,
+    val banner: String? = null,
+    val font: String? = null,
+    val color: String? = null,
     val lastMsgTs: String,
     val lastMessage: String? = null,
     val unreadCount: Int = 0,
@@ -136,7 +139,7 @@ interface MessengerDao {
     suspend fun deleteSetting(key: String)
 }
 
-@Database(entities = [Chat::class, Message::class, Setting::class], version = 3, exportSchema = false)
+@Database(entities = [Chat::class, Message::class, Setting::class], version = 5, exportSchema = false)
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun messengerDao(): MessengerDao

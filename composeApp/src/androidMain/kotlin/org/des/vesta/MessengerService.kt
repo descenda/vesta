@@ -59,7 +59,11 @@ class MessengerService : Service() {
                 registration.password,
                 registration.name,
                 registration.pubKey,
-                registration.avatar
+                registration.avatar,
+                registration.bio,
+                registration.banner,
+                registration.font,
+                registration.color
             )
         }
 
@@ -76,9 +80,13 @@ class MessengerService : Service() {
         password: String?,
         name: String,
         pubKey: String,
-        avatar: String?
+        avatar: String?,
+        bio: String?,
+        banner: String?,
+        font: String?,
+        color: String?
     ) {
-        core.register(id, password, name, pubKey, avatar)
+        core.register(id, password, name, pubKey, avatar, bio, banner, font, color)
     }
 
     fun setAppVisible(visible: Boolean) {

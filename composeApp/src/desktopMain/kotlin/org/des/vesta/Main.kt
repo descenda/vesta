@@ -2,6 +2,12 @@ package org.des.vesta
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -25,7 +31,20 @@ fun main() = application {
             exitApplication()
         },
         title = "Vesta",
-        state = rememberWindowState(width = 1100.dp, height = 750.dp)
+        state = rememberWindowState(width = 1100.dp, height = 750.dp),
+        onPreviewKeyEvent = { event ->
+            if (event.type == KeyEventType.KeyDown &&
+                (event.isCtrlPressed || event.isMetaPressed) &&
+                event.key == Key.Q
+            ) {
+                connection.setAppVisible(false)
+                connection.stop()
+                exitApplication()
+                true
+            } else {
+                false
+            }
+        }
     ) {
         val viewModel = remember { MessengerViewModel() }
         App(viewModel = viewModel)

@@ -118,6 +118,7 @@
     <string name="reduce_motion">减少动态效果</string>
     <string name="reduce_motion_supporting">关闭动画和平滑滚动</string>
     <string name="haptic_feedback">触感反馈</string>
+    <string name="sound_effects">音效</string>
     <string name="link_warning">链接警告</string>
     <string name="text_scale">文字缩放（%1$s 倍）</string>
     <string name="text_scale_small">小</string>
@@ -217,4 +218,28 @@
     <!-- April Fools Cupertino theme -->
     <string name="seasonal_theme_april_fools">愚人节</string>
     <string name="seasonal_theme_april_fools_description">Cupertino 风格与 Inter 字体</string>
+
+    <!-- 个人资料自定义 -->
+    <string name="profile_customization">个人资料自定义</string>
+    <string name="profile_bio">个人简介</string>
+    <string name="profile_bio_placeholder">介绍一下你自己</string>
+    <string name="profile_bio_counter">%1$d/%2$d</string>
+    <string name="profile_banner">横幅</string>
+    <string name="profile_banner_hint">选择渐变或上传自己的图片</string>
+    <string name="profile_change_banner">更换横幅</string>
+    <string name="profile_remove_banner">移除横幅</string>
+    <string name="profile_banner_preset_description">渐变色横幅 %1$d</string>
+    <string name="profile_color">个人资料颜色</string>
+    <string name="profile_color_hint">用于为个人资料横幅和简介卡片着色</string>
+    <string name="profile_color_default">主题默认颜色</string>
+    <string name="profile_color_seed_description">个人资料颜色 %1$d</string>
+    <string name="profile_font">资料字体</string>
+    <string name="profile_font_hint">仅应用于你的个人简介。选择后会从 Google Fonts 动态下载字体。</string>
+    <string name="profile_font_default">主题默认字体</string>
+    <string name="profile_font_loading">正在下载字体…</string>
+    <string name="profile_font_failed">无法下载此字体。请检查网络连接后重试。</string>
+    <string name="profile_font_retry">重试</string>
+    <string name="profile_title">个人资料</string>
+    <string name="open_profile">打开个人资料</string>
+    <string name="profile_no_bio">暂无简介</string>
 </resources>

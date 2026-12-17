@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Smartphone
@@ -60,8 +62,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -79,6 +85,8 @@ import org.des.vesta.data.Message
 import org.des.vesta.data.stableId
 import org.des.vesta.data.threadRepliesFor
 import org.des.vesta.data.threadReplyCounts
+import org.des.vesta.platform.LocalSoundEnabled
+import org.des.vesta.platform.appSoundEffects
 import org.des.vesta.platform.compressImageToJpeg
 import org.des.vesta.platform.decodeImageBitmap
 import org.des.vesta.platform.ioDispatcher
@@ -95,6 +103,7 @@ import org.des.vesta.resources.greeting_sent
 import org.des.vesta.resources.image_processing_failed
 import org.des.vesta.resources.location_permission_required
 import org.des.vesta.resources.message_placeholder
+import org.des.vesta.resources.open_profile
 import org.des.vesta.resources.open_stickers
 import org.des.vesta.resources.pending
 import org.des.vesta.resources.photo
@@ -115,12 +124,14 @@ import org.des.vesta.resources.sticker_status
 import org.des.vesta.resources.sticker_time
 import org.des.vesta.resources.unknown_sender
 import org.des.vesta.resources.you
+import org.des.vesta.profile.profilePalette
 import org.des.vesta.ui.components.IdenticonAvatar
 import org.des.vesta.ui.components.MessageBubble
 import org.des.vesta.ui.components.markdownToPlainText
+import org.des.vesta.ui.theme.LocalDarkTheme
 import org.des.vesta.ui.components.messageBubbleMetricsFor
 import org.des.vesta.ui.components.ReplyContextBar
-import org.des.vesta.ui.components.StarryBackground
+import org.des.vesta.ui.components.ChatBackground
 import org.des.vesta.ui.components.VestaCard
 import org.des.vesta.ui.components.VestaIconButton
 import org.des.vesta.ui.components.VestaTextField
@@ -136,6 +147,8 @@ fun ChatPane(
     viewModel: MessengerViewModel,
     showHeader: Boolean,
     onShowMessage: (String) -> Unit,
+    focusSearchRequest: Int = 0,
+    onSearchClosed: () -> Unit = {},
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null
 ) {
@@ -146,6 +159,7 @@ fun ChatPane(
     val reduceMotion by viewModel.reduceMotion.collectAsState()
     val showLinkWarning by viewModel.showLinkWarning.collectAsState()
     val hapticEnabled by viewModel.hapticEnabled.collectAsState()
+    val soundEnabled = LocalSoundEnabled.current
 
     val haptic = LocalHapticFeedback.current
     val listState = rememberLazyListState()
@@ -161,6 +175,26 @@ fun ChatPane(
     var openThreadRootId by remember(chatId) { mutableStateOf<String?>(null) }
     var highlightedMessageId by remember(chatId) { mutableStateOf<String?>(null) }
     var pendingScrollMessageId by remember(chatId) { mutableStateOf<String?>(null) }
+    val searchFocusRequester = remember { FocusRequester() }
+
+    fun closeSearch() {
+        isSearching = false
+        searchQuery = ""
+        onSearchClosed()
+    }
+
+    LaunchedEffect(focusSearchRequest) {
+        if (focusSearchRequest > 0) {
+            isSearching = true
+        }
+    }
+
+    LaunchedEffect(isSearching) {
+        if (isSearching) {
+            withFrameNanos { }
+            runCatching { searchFocusRequester.requestFocus() }
+        }
+    }
 
     // Pre-resolve strings that are reported from non-composable callbacks.
     val imageFailedText = stringResource(Res.string.image_processing_failed)
@@ -186,6 +220,7 @@ fun ChatPane(
 
     fun sendStickerWithReply(stickerType: String) {
         val target = replyTarget
+        if (soundEnabled) appSoundEffects.playClick()
         viewModel.sendSticker(chatId, stickerType, replyTo = target)
         replyTarget = null
     }
@@ -203,6 +238,7 @@ fun ChatPane(
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
             val target = replyTarget
+            if (soundEnabled) appSoundEffects.playClick()
             viewModel.sendMessage(chatId, messageText, replyTo = target)
             messageText = ""
             replyTarget = null
@@ -264,7 +300,16 @@ fun ChatPane(
                 onValueChange = { searchQuery = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(8.dp),
+                    .padding(8.dp)
+                    .focusRequester(searchFocusRequester)
+                    .onPreviewKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+                            closeSearch()
+                            true
+                        } else {
+                            false
+                        }
+                    },
                 placeholder = {
                     Text(
                         stringResource(Res.string.search_messages_placeholder),
@@ -273,10 +318,7 @@ fun ChatPane(
                 },
                 trailingIcon = {
                     VestaIconButton(
-                        onClick = {
-                            isSearching = false
-                            searchQuery = ""
-                        },
+                        onClick = { closeSearch() },
                         contentDescription = stringResource(Res.string.close_search)
                     ) {
                         Icon(Icons.Default.Close, contentDescription = null)
@@ -286,7 +328,7 @@ fun ChatPane(
         }
 
         Box(modifier = Modifier.weight(1f)) {
-            StarryBackground()
+            ChatBackground()
 
             val displayMessages = if (searchQuery.isBlank()) {
                 messages
@@ -330,7 +372,10 @@ fun ChatPane(
                     .fillMaxSize()
                     .padding(horizontal = bubbleMetrics.listHorizontalPadding)
             ) {
-                items(displayMessages, key = { it.id }) { msg ->
+                itemsIndexed(displayMessages, key = { _, msg -> msg.id }) { index, msg ->
+                    val timestamp = msg.timestamp.toLongOrNull() ?: 0L
+                    val previousTimestamp =
+                        displayMessages.getOrNull(index - 1)?.timestamp?.toLongOrNull() ?: 0L
                     MessageBubble(
                         msg = msg,
                         isMe = msg.senderId == myId,
@@ -340,6 +385,9 @@ fun ChatPane(
                         metrics = bubbleMetrics,
                         threadReplyCount = threadCounts[msg.stableId()] ?: 0,
                         highlighted = highlightedMessageId == msg.stableId(),
+                        showClusterTimestamp = index == 0 ||
+                            (timestamp > 0L && previousTimestamp > 0L &&
+                                timestamp - previousTimestamp >= 15 * 60 * 1000L),
                         onImageClick = { imageB64 -> zoomedImageB64 = imageB64 },
                         onShowMessage = onShowMessage,
                         onReply = { replyTarget = it },
@@ -638,11 +686,15 @@ private fun ChatHeader(
 ) {
     val chats by viewModel.allChats.collectAsState()
     val chat = chats.firstOrNull { it.contactId == chatId }
+    var showProfile by remember { mutableStateOf(false) }
+    val darkTheme = LocalDarkTheme.current
+    val palette = remember(chat?.color, darkTheme) { profilePalette(chat?.color, darkTheme) }
 
     Surface(tonalElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .clickable(enabled = chat != null) { showProfile = true }
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -661,6 +713,16 @@ private fun ChatHeader(
                 avatarBase64 = chat?.avatar
             )
             Spacer(Modifier.width(12.dp))
+            if (palette != null) {
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .height(28.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(palette.accent)
+                )
+                Spacer(Modifier.width(10.dp))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = chat?.displayName ?: chatId,
@@ -675,7 +737,23 @@ private fun ChatHeader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            if (chat != null) {
+                VestaIconButton(
+                    onClick = { showProfile = true },
+                    contentDescription = stringResource(Res.string.open_profile)
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = null)
+                }
+            }
         }
+    }
+
+    if (showProfile && chat != null) {
+        ContactProfileDialog(
+            chat = chat,
+            contactId = chatId,
+            onDismiss = { showProfile = false }
+        )
     }
 }
 

@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import org.des.vesta.platform.LocalSoundEnabled
+import org.des.vesta.platform.appSoundEffects
 import org.des.vesta.ui.theme.usesCupertinoUi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -108,16 +110,21 @@ fun VestaButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
+    val soundEnabled = LocalSoundEnabled.current
+    val handleClick = {
+        if (soundEnabled) appSoundEffects.playClick()
+        onClick()
+    }
     if (usesCupertinoUi()) {
         CupertinoVestaButton(
-            onClick = onClick,
+            onClick = handleClick,
             modifier = modifier,
             enabled = enabled,
             content = content
         )
     } else {
         Button(
-            onClick = onClick,
+            onClick = handleClick,
             modifier = modifier,
             enabled = enabled,
             shape = RoundedCornerShape(12.dp),
@@ -156,9 +163,14 @@ fun VestaIconButton(
     contentDescription: String? = null,
     content: @Composable () -> Unit
 ) {
+    val soundEnabled = LocalSoundEnabled.current
+    val handleClick = {
+        if (soundEnabled) appSoundEffects.playClick()
+        onClick()
+    }
     if (usesCupertinoUi()) {
         CupertinoVestaIconButton(
-            onClick = onClick,
+            onClick = handleClick,
             modifier = modifier,
             enabled = enabled,
             contentDescription = contentDescription,
@@ -166,7 +178,7 @@ fun VestaIconButton(
         )
     } else {
         IconButton(
-            onClick = onClick,
+            onClick = handleClick,
             modifier = modifier.minimumInteractiveComponentSize(),
             enabled = enabled
         ) {

@@ -28,9 +28,13 @@ private class DesktopConnectionController(database: AppDatabase) : ConnectionCon
         password: String?,
         name: String,
         pubKey: String,
-        avatar: String?
+        avatar: String?,
+        bio: String?,
+        banner: String?,
+        font: String?,
+        color: String?
     ) {
-        core.register(id, password, name, pubKey, avatar)
+        core.register(id, password, name, pubKey, avatar, bio, banner, font, color)
     }
 
     override fun clearRegistration() {

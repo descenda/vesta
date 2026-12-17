@@ -18,7 +18,11 @@ internal data class PendingRegistration(
     val password: String?,
     val name: String,
     val pubKey: String,
-    val avatar: String?
+    val avatar: String?,
+    val bio: String?,
+    val banner: String?,
+    val font: String?,
+    val color: String?
 )
 
 internal object AndroidConnectionBridge {
@@ -38,14 +42,20 @@ internal object AndroidConnectionBridge {
         password: String?,
         name: String,
         pubKey: String,
-        avatar: String?
+        avatar: String?,
+        bio: String?,
+        banner: String?,
+        font: String?,
+        color: String?
     ) {
         synchronized(this) {
             val currentService = service
             if (currentService != null) {
-                currentService.register(id, password, name, pubKey, avatar)
+                currentService.register(id, password, name, pubKey, avatar, bio, banner, font, color)
             } else {
-                pendingRegistration = PendingRegistration(id, password, name, pubKey, avatar)
+                pendingRegistration = PendingRegistration(
+                    id, password, name, pubKey, avatar, bio, banner, font, color
+                )
             }
         }
     }
@@ -94,9 +104,13 @@ private object AndroidConnectionController : ConnectionController {
         password: String?,
         name: String,
         pubKey: String,
-        avatar: String?
+        avatar: String?,
+        bio: String?,
+        banner: String?,
+        font: String?,
+        color: String?
     ) {
-        AndroidConnectionBridge.register(id, password, name, pubKey, avatar)
+        AndroidConnectionBridge.register(id, password, name, pubKey, avatar, bio, banner, font, color)
     }
 
     override fun clearRegistration() {

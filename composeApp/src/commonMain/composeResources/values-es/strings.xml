@@ -118,6 +118,7 @@
     <string name="reduce_motion">Reducir movimiento</string>
     <string name="reduce_motion_supporting">Desactiva las animaciones y el desplazamiento suave</string>
     <string name="haptic_feedback">Respuesta háptica</string>
+    <string name="sound_effects">Efectos de sonido</string>
     <string name="link_warning">Aviso de enlaces</string>
     <string name="text_scale">Escala de texto (%1$sx)</string>
     <string name="text_scale_small">Pequeña</string>
@@ -217,4 +218,28 @@
     <!-- April Fools Cupertino theme -->
     <string name="seasonal_theme_april_fools">Día de las Bromas</string>
     <string name="seasonal_theme_april_fools_description">Estilo Cupertino con tipografía Inter</string>
+
+    <!-- Personalización del perfil -->
+    <string name="profile_customization">Personalización del perfil</string>
+    <string name="profile_bio">Biografía</string>
+    <string name="profile_bio_placeholder">Cuéntales un poco sobre ti</string>
+    <string name="profile_bio_counter">%1$d/%2$d</string>
+    <string name="profile_banner">Banner</string>
+    <string name="profile_banner_hint">Elige un degradado o sube tu propia imagen</string>
+    <string name="profile_change_banner">Cambiar banner</string>
+    <string name="profile_remove_banner">Quitar banner</string>
+    <string name="profile_banner_preset_description">Banner degradado %1$d</string>
+    <string name="profile_color">Color del perfil</string>
+    <string name="profile_color_hint">Se usa para teñir el banner y la tarjeta de biografía de tu perfil</string>
+    <string name="profile_color_default">Predeterminado del tema</string>
+    <string name="profile_color_seed_description">Color de perfil %1$d</string>
+    <string name="profile_font">Fuente del perfil</string>
+    <string name="profile_font_hint">Se aplica solo a tu biografía. Las fuentes se descargan de Google Fonts al seleccionarlas.</string>
+    <string name="profile_font_default">Predeterminada del tema</string>
+    <string name="profile_font_loading">Descargando fuente…</string>
+    <string name="profile_font_failed">No se pudo descargar esta fuente. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="profile_font_retry">Reintentar</string>
+    <string name="profile_title">Perfil</string>
+    <string name="open_profile">Abrir perfil</string>
+    <string name="profile_no_bio">Aún no hay biografía</string>
 </resources>

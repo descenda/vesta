@@ -118,6 +118,7 @@
     <string name="reduce_motion">Réduire les animations</string>
     <string name="reduce_motion_supporting">Désactive les animations et le défilement fluide</string>
     <string name="haptic_feedback">Retour haptique</string>
+    <string name="sound_effects">Effets sonores</string>
     <string name="link_warning">Avertissement de lien</string>
     <string name="text_scale">Échelle du texte (%1$sx)</string>
     <string name="text_scale_small">Petite</string>
@@ -217,4 +218,28 @@
     <!-- April Fools Cupertino theme -->
     <string name="seasonal_theme_april_fools">Poisson d’avril</string>
     <string name="seasonal_theme_april_fools_description">Style Cupertino avec typographie Inter</string>
+
+    <!-- Personnalisation du profil -->
+    <string name="profile_customization">Personnalisation du profil</string>
+    <string name="profile_bio">Bio</string>
+    <string name="profile_bio_placeholder">Parlez un peu de vous</string>
+    <string name="profile_bio_counter">%1$d/%2$d</string>
+    <string name="profile_banner">Bannière</string>
+    <string name="profile_banner_hint">Choisissez un dégradé ou importez votre propre image</string>
+    <string name="profile_change_banner">Changer la bannière</string>
+    <string name="profile_remove_banner">Supprimer la bannière</string>
+    <string name="profile_banner_preset_description">Bannière dégradée %1$d</string>
+    <string name="profile_color">Couleur du profil</string>
+    <string name="profile_color_hint">Sert à colorer la bannière et la carte de bio de votre profil</string>
+    <string name="profile_color_default">Couleur du thème</string>
+    <string name="profile_color_seed_description">Couleur de profil %1$d</string>
+    <string name="profile_font">Police du profil</string>
+    <string name="profile_font_hint">Appliquée uniquement à votre bio. Les polices sont téléchargées depuis Google Fonts lors de la sélection.</string>
+    <string name="profile_font_default">Police du thème</string>
+    <string name="profile_font_loading">Téléchargement de la police…</string>
+    <string name="profile_font_failed">Impossible de télécharger cette police. Vérifiez votre connexion et réessayez.</string>
+    <string name="profile_font_retry">Réessayer</string>
+    <string name="profile_title">Profil</string>
+    <string name="open_profile">Ouvrir le profil</string>
+    <string name="profile_no_bio">Aucune bio pour le moment</string>
 </resources>

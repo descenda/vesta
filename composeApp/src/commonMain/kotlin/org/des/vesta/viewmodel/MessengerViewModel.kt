@@ -26,17 +26,20 @@ import org.des.vesta.data.parseIncomingMetadata
 import org.des.vesta.data.putInto
 import org.des.vesta.data.stableId
 import org.des.vesta.di.AppGraph
+import org.des.vesta.fonts.MAX_PROFILE_BIO_LENGTH
 import org.des.vesta.localization.supportedAppLanguageTags
 import org.des.vesta.network.AuthApi
 import org.des.vesta.network.AuthOutcome
 import org.des.vesta.network.Packet
 import org.des.vesta.platform.LOCATION_ERROR
 import org.des.vesta.platform.LOCATION_UNKNOWN
+import org.des.vesta.platform.appSoundEffects
 import org.des.vesta.platform.applyAppLocale
 import org.des.vesta.platform.getBatteryLevelPercent
 import org.des.vesta.platform.getDeviceName
 import org.des.vesta.platform.getLocationLabel
 import org.des.vesta.platform.ioDispatcher
+import org.des.vesta.profile.normalizeProfileColorSeed
 import org.des.vesta.resources.Res
 import org.des.vesta.resources.authentication_failed
 import org.des.vesta.resources.id_must_be_six_digits
@@ -70,6 +73,10 @@ val accountScopedSettingKeys: List<String> = listOf(
     "my_password",
     "user_name",
     "user_avatar",
+    "user_bio",
+    "user_banner",
+    "user_font",
+    "user_color",
     "private_key_pem",
     "public_key_pem"
 )
@@ -97,6 +104,19 @@ class MessengerViewModel(
 
     private val _userAvatar = MutableStateFlow<String?>(null)
     val userAvatar: StateFlow<String?> = _userAvatar.asStateFlow()
+
+    /** `null` means never set locally; empty string explicitly clears the server field. */
+    private val _userBio = MutableStateFlow<String?>(null)
+    val userBio: StateFlow<String?> = _userBio.asStateFlow()
+
+    private val _userBanner = MutableStateFlow<String?>(null)
+    val userBanner: StateFlow<String?> = _userBanner.asStateFlow()
+
+    private val _userFont = MutableStateFlow<String?>(null)
+    val userFont: StateFlow<String?> = _userFont.asStateFlow()
+
+    private val _userColor = MutableStateFlow<String?>(null)
+    val userColor: StateFlow<String?> = _userColor.asStateFlow()
 
     private val _isDarkMode = MutableStateFlow(false)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
@@ -136,6 +156,9 @@ class MessengerViewModel(
     private val _hapticEnabled = MutableStateFlow(true)
     val hapticEnabled: StateFlow<Boolean> = _hapticEnabled.asStateFlow()
 
+    private val _soundEnabled = MutableStateFlow(true)
+    val soundEnabled: StateFlow<Boolean> = _soundEnabled.asStateFlow()
+
     /** In-app UI language (BCP-47 tag), or `null` to follow the system locale. */
     private val _appLanguageTag = MutableStateFlow<String?>(null)
     val appLanguageTag: StateFlow<String?> = _appLanguageTag.asStateFlow()
@@ -161,6 +184,10 @@ class MessengerViewModel(
             val password = dao.getSetting("my_password")
             val name = dao.getSetting("user_name") ?: "User"
             val avatar = dao.getSetting("user_avatar")
+            val bio = dao.getSetting("user_bio")
+            val banner = dao.getSetting("user_banner")
+            val font = dao.getSetting("user_font")
+            val color = dao.getSetting("user_color")
             val theme = dao.getSetting("theme") ?: "Light"
             val linkWarn = dao.getSetting("link_warning") ?: "True"
             val fontScale = (dao.getSetting("font_size_multiplier")?.toFloatOrNull() ?: 1.0f)
@@ -168,6 +195,7 @@ class MessengerViewModel(
             val contrast = dao.getSetting("high_contrast") == "True"
             val redMotion = dao.getSetting("reduce_motion") == "True"
             val haptic = (dao.getSetting("haptic_enabled") ?: "True") == "True"
+            val sound = (dao.getSetting("sound_enabled") ?: "True") == "True"
             val language = dao.getSetting("app_language")
                 ?.takeIf { tag -> supportedAppLanguageTags.contains(tag) }
             val seasonalTheme = normalizeSeasonalThemePreference(
@@ -182,6 +210,7 @@ class MessengerViewModel(
             _highContrast.value = contrast
             _reduceMotion.value = redMotion
             _hapticEnabled.value = haptic
+            _soundEnabled.value = sound
             _appLanguageTag.value = language
             _seasonalThemePreference.value = seasonalTheme
 
@@ -206,6 +235,10 @@ class MessengerViewModel(
 
             _userName.value = name
             _userAvatar.value = avatar
+            _userBio.value = bio
+            _userBanner.value = banner
+            _userFont.value = font
+            _userColor.value = color
             _isDarkMode.value = theme == "Dark"
             _showLinkWarning.value = linkWarn == "True"
 
@@ -213,7 +246,17 @@ class MessengerViewModel(
                 _myId.value = id
                 _myPassword.value = password
                 _isLoggedIn.value = true
-                connection.register(id, password, name, crypto.getPublicKeyPem(), avatar)
+                connection.register(
+                    id,
+                    password,
+                    name,
+                    crypto.getPublicKeyPem(),
+                    avatar,
+                    bio,
+                    banner,
+                    font,
+                    color
+                )
             } else {
                 _isLoggedIn.value = false
             }
@@ -237,6 +280,10 @@ class MessengerViewModel(
                 _myId.value = ""
                 _myPassword.value = ""
                 _userAvatar.value = null
+                _userBio.value = null
+                _userBanner.value = null
+                _userFont.value = null
+                _userColor.value = null
                 clearAccountData()
             }
             _isAuthLoading.value = true
@@ -284,6 +331,10 @@ class MessengerViewModel(
                 _myPassword.value = ""
                 _userName.value = "User"
                 _userAvatar.value = null
+                _userBio.value = null
+                _userBanner.value = null
+                _userFont.value = null
+                _userColor.value = null
                 clearAccountData()
             }
             if (cleanId.length != 6) {
@@ -307,7 +358,11 @@ class MessengerViewModel(
                     password = cleanPassword,
                     name = _userName.value,
                     pub_key = crypto.getPublicKeyPem(),
-                    avatar = _userAvatar.value
+                    avatar = _userAvatar.value,
+                    bio = _userBio.value,
+                    banner = _userBanner.value,
+                    font = _userFont.value,
+                    color = _userColor.value
                 )
             )
 
@@ -372,6 +427,10 @@ class MessengerViewModel(
             // drop the previous mailbox and avatar before adopting the new one.
             _isLoggedIn.value = false
             _userAvatar.value = null
+            _userBio.value = null
+            _userBanner.value = null
+            _userFont.value = null
+            _userColor.value = null
             clearAccountData()
         }
         ensureCryptoKeys()
@@ -384,13 +443,31 @@ class MessengerViewModel(
         } else {
             dao.deleteSetting("user_avatar")
         }
+        _userBio.value?.let { dao.setSetting(Setting("user_bio", it)) }
+            ?: dao.deleteSetting("user_bio")
+        _userBanner.value?.let { dao.setSetting(Setting("user_banner", it)) }
+            ?: dao.deleteSetting("user_banner")
+        _userFont.value?.let { dao.setSetting(Setting("user_font", it)) }
+            ?: dao.deleteSetting("user_font")
+        _userColor.value?.let { dao.setSetting(Setting("user_color", it)) }
+            ?: dao.deleteSetting("user_color")
         _myId.value = id
         _myPassword.value = pwd
         _userName.value = name
         _isLoggedIn.value = true
         _isAuthLoading.value = false
         _authError.value = null
-        connection.register(id, pwd, name, crypto.getPublicKeyPem(), _userAvatar.value)
+        connection.register(
+            id,
+            pwd,
+            name,
+            crypto.getPublicKeyPem(),
+            _userAvatar.value,
+            _userBio.value,
+            _userBanner.value,
+            _userFont.value,
+            _userColor.value
+        )
     }
 
     private suspend fun handlePasswordRotated(newPwd: String) {
@@ -403,7 +480,11 @@ class MessengerViewModel(
             newPwd,
             _userName.value,
             crypto.getPublicKeyPem(),
-            _userAvatar.value
+            _userAvatar.value,
+            _userBio.value,
+            _userBanner.value,
+            _userFont.value,
+            _userColor.value
         )
     }
 
@@ -433,6 +514,10 @@ class MessengerViewModel(
             _myPassword.value = ""
             _userName.value = "User"
             _userAvatar.value = null
+            _userBio.value = null
+            _userBanner.value = null
+            _userFont.value = null
+            _userColor.value = null
             _authError.value = null
             _authMessage.value = null
             clearAccountData()
@@ -466,6 +551,13 @@ class MessengerViewModel(
         viewModelScope.launch {
             _hapticEnabled.value = enabled
             dao.setSetting(Setting("haptic_enabled", if (enabled) "True" else "False"))
+        }
+    }
+
+    fun setSoundEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            _soundEnabled.value = enabled
+            dao.setSetting(Setting("sound_enabled", if (enabled) "True" else "False"))
         }
     }
 
@@ -537,17 +629,49 @@ class MessengerViewModel(
         }
     }
 
-    fun updateProfile(newName: String) {
+    private fun syncProfileWithServer() {
+        val id = _myId.value
+        val password = _myPassword.value
+        if (id.isBlank() || password.isBlank()) return
+        // Re-registering updates the controller's cached profile too, so the
+        // latest profile fields are sent again after a reconnect.
+        connection.register(
+            id,
+            password,
+            _userName.value,
+            crypto.getPublicKeyPem(),
+            _userAvatar.value,
+            _userBio.value,
+            _userBanner.value,
+            _userFont.value,
+            _userColor.value
+        )
+    }
+
+    fun updateProfile(
+        newName: String,
+        newBio: String = _userBio.value.orEmpty(),
+        newBanner: String? = _userBanner.value,
+        newFont: String? = _userFont.value,
+        newColor: String? = _userColor.value
+    ) {
         viewModelScope.launch {
             _userName.value = newName
             dao.setSetting(Setting("user_name", newName))
-            connection.sendPacket(
-                Packet(
-                    action = "update_profile",
-                    name = newName,
-                    avatar = _userAvatar.value
-                )
-            )
+            val bioValue = newBio.take(MAX_PROFILE_BIO_LENGTH)
+            _userBio.value = bioValue
+            dao.setSetting(Setting("user_bio", bioValue))
+            // Empty strings (not null) are sent so the server clears the field.
+            val bannerValue = newBanner.orEmpty()
+            _userBanner.value = bannerValue
+            dao.setSetting(Setting("user_banner", bannerValue))
+            val fontValue = newFont.orEmpty()
+            _userFont.value = fontValue
+            dao.setSetting(Setting("user_font", fontValue))
+            val colorValue = normalizeProfileColorSeed(newColor).orEmpty()
+            _userColor.value = colorValue
+            dao.setSetting(Setting("user_color", colorValue))
+            syncProfileWithServer()
         }
     }
 
@@ -555,13 +679,7 @@ class MessengerViewModel(
         viewModelScope.launch {
             _userAvatar.value = base64
             dao.setSetting(Setting("user_avatar", base64))
-            connection.sendPacket(
-                Packet(
-                    action = "update_profile",
-                    name = _userName.value,
-                    avatar = base64
-                )
-            )
+            syncProfileWithServer()
         }
     }
 
@@ -595,6 +713,7 @@ class MessengerViewModel(
                         if (_myId.value.isNotBlank() && _myPassword.value.isNotBlank()) {
                             dao.setSetting(Setting("my_id", _myId.value))
                             dao.setSetting(Setting("my_password", _myPassword.value))
+                            adoptServerProfileIfUnset(packet)
                             _isLoggedIn.value = true
                             _isAuthLoading.value = false
                             _authError.value = null
@@ -622,13 +741,50 @@ class MessengerViewModel(
         }
     }
 
+    /**
+     * On a fresh login the local database has no profile fields yet. Adopt the
+     * values returned by the server without overwriting fields explicitly set
+     * (including deliberately cleared) on this device.
+     */
+    private suspend fun adoptServerProfileIfUnset(packet: Packet) {
+        if (_userBio.value == null && packet.bio != null) {
+            _userBio.value = packet.bio
+            dao.setSetting(Setting("user_bio", packet.bio))
+        }
+        if (_userBanner.value == null && packet.banner != null) {
+            _userBanner.value = packet.banner
+            dao.setSetting(Setting("user_banner", packet.banner))
+        }
+        if (_userFont.value == null && packet.font != null) {
+            _userFont.value = packet.font
+            dao.setSetting(Setting("user_font", packet.font))
+        }
+        if (_userColor.value == null && packet.color != null) {
+            _userColor.value = packet.color
+            dao.setSetting(Setting("user_color", packet.color))
+        }
+    }
+
     private suspend fun handleProfileUpdated(packet: Packet) {
         val contactId = packet.id ?: return
         val name = packet.name
-        val avatar = packet.avatar
+        val avatar = packet.avatar?.takeIf { it.isNotBlank() }
+        val bio = packet.bio?.takeIf { it.isNotBlank() }
+        val banner = packet.banner?.takeIf { it.isNotBlank() }
+        val font = packet.font?.takeIf { it.isNotBlank() }
+        val color = normalizeProfileColorSeed(packet.color)
         val chat = dao.getChat(contactId)
         if (chat != null) {
-            dao.insertChat(chat.copy(displayName = name ?: chat.displayName, avatar = avatar ?: chat.avatar))
+            dao.insertChat(
+                chat.copy(
+                    displayName = name ?: chat.displayName,
+                    avatar = avatar ?: chat.avatar,
+                    bio = bio,
+                    banner = banner,
+                    font = font,
+                    color = color
+                )
+            )
         }
     }
 
@@ -674,6 +830,9 @@ class MessengerViewModel(
                         else -> getString(Res.string.notification_sent_sticker)
                     }
                     dao.updateLastMessage(from, preview, msg.timestamp, unreadIncrement)
+                    if (_soundEnabled.value) {
+                        appSoundEffects.playMessageIncoming()
+                    }
                 } catch (e: Exception) {
                     println("Vesta: failed to handle incoming message: ${e.message}")
                 }
@@ -726,6 +885,9 @@ class MessengerViewModel(
                             else -> getString(Res.string.notification_sent_sticker)
                         }
                         dao.updateLastMessage(from, preview, timestamp, unreadIncrement)
+                        if (_soundEnabled.value) {
+                            appSoundEffects.playMessageIncoming()
+                        }
                     } catch (e: Exception) {
                         println("Vesta: failed to handle chunked message: ${e.message}")
                     }
@@ -785,11 +947,32 @@ class MessengerViewModel(
                 sKey to eKey
             }
 
-            val chat = Chat(
+            val existingChat = dao.getChat(target)
+            val peerAvatar = packet.avatar?.takeIf { it.isNotBlank() }
+            val peerBio = packet.bio?.takeIf { it.isNotBlank() }
+            val peerBanner = packet.banner?.takeIf { it.isNotBlank() }
+            val peerFont = packet.font?.takeIf { it.isNotBlank() }
+            val peerColor = normalizeProfileColorSeed(packet.color)
+            val chat = existingChat?.copy(
+                fernetKey = sessionKey,
+                status = "pending",
+                displayName = packet.name ?: existingChat.displayName,
+                avatar = peerAvatar ?: existingChat.avatar,
+                bio = peerBio,
+                banner = peerBanner,
+                font = peerFont,
+                color = peerColor,
+                lastMsgTs = currentTimeMillis().toString()
+            ) ?: Chat(
                 contactId = target,
                 fernetKey = sessionKey,
                 status = "pending",
                 displayName = packet.name ?: target,
+                avatar = peerAvatar,
+                bio = peerBio,
+                banner = peerBanner,
+                font = peerFont,
+                color = peerColor,
                 lastMsgTs = currentTimeMillis().toString()
             )
             dao.insertChat(chat)

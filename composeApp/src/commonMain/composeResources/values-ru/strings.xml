@@ -118,6 +118,7 @@
     <string name="reduce_motion">Уменьшить движение</string>
     <string name="reduce_motion_supporting">Отключает анимации и плавную прокрутку</string>
     <string name="haptic_feedback">Тактильная отдача</string>
+    <string name="sound_effects">Звуковые эффекты</string>
     <string name="link_warning">Предупреждение о ссылках</string>
     <string name="text_scale">Масштаб текста (%1$sx)</string>
     <string name="text_scale_small">Малый</string>
@@ -217,4 +218,28 @@
     <!-- April Fools Cupertino theme -->
     <string name="seasonal_theme_april_fools">День смеха</string>
     <string name="seasonal_theme_april_fools_description">Стиль Cupertino со шрифтом Inter</string>
+
+    <!-- Настройка профиля -->
+    <string name="profile_customization">Настройка профиля</string>
+    <string name="profile_bio">О себе</string>
+    <string name="profile_bio_placeholder">Расскажите немного о себе</string>
+    <string name="profile_bio_counter">%1$d/%2$d</string>
+    <string name="profile_banner">Баннер</string>
+    <string name="profile_banner_hint">Выберите градиент или загрузите своё изображение</string>
+    <string name="profile_change_banner">Изменить баннер</string>
+    <string name="profile_remove_banner">Удалить баннер</string>
+    <string name="profile_banner_preset_description">Градиентный баннер %1$d</string>
+    <string name="profile_color">Цвет профиля</string>
+    <string name="profile_color_hint">Используется для окраски баннера и карточки «О себе»</string>
+    <string name="profile_color_default">Цвет темы</string>
+    <string name="profile_color_seed_description">Цвет профиля %1$d</string>
+    <string name="profile_font">Шрифт профиля</string>
+    <string name="profile_font_hint">Применяется только к разделу «О себе». Шрифты загружаются с Google Fonts при выборе.</string>
+    <string name="profile_font_default">Шрифт темы</string>
+    <string name="profile_font_loading">Загрузка шрифта…</string>
+    <string name="profile_font_failed">Не удалось загрузить шрифт. Проверьте подключение и попробуйте снова.</string>
+    <string name="profile_font_retry">Повторить</string>
+    <string name="profile_title">Профиль</string>
+    <string name="open_profile">Открыть профиль</string>
+    <string name="profile_no_bio">Описание ещё не заполнено</string>
 </resources>

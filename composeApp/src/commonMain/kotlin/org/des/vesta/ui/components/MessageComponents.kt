@@ -2,13 +2,12 @@ package org.des.vesta.ui.components
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 
+import org.des.vesta.ui.theme.LocalDarkTheme
 import org.des.vesta.ui.theme.usesCupertinoUi
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,8 +64,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -118,6 +120,7 @@ import org.des.vesta.util.base64Decode
 import org.des.vesta.util.formatTime
 import org.des.vesta.util.currentTimeMillis
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 private val EntranceSpring = androidx.compose.animation.core.spring<Float>(
@@ -298,35 +301,127 @@ fun IdenticonAvatar(
     }
 }
 
+/**
+ * Subtle hand-drawn diagonal lines behind the conversation: each line is a
+ * slightly wobbly polyline with jittered points. All lines are baked into one
+ * cached Path and drawn with a single stroke call so scrolling stays cheap.
+ * April Fools uses a blank, iMessage-like background instead.
+ */
 @Composable
-fun StarryBackground() {
-    val starColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-    val planetColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+fun ChatBackground() {
+    if (usesCupertinoUi()) return
+    val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .drawWithCache {
-                onDrawBehind {
-                    val random = Random(42)
-                    repeat(100) {
-                        drawCircle(
-                            color = starColor,
-                            radius = 1.dp.toPx(),
-                            center = Offset(
-                                random.nextFloat() * size.width,
-                                random.nextFloat() * size.height
-                            )
+                val spacingPx = 26.dp.toPx()
+                val stepPx = 10.dp.toPx()
+                val jitterPx = 1.dp.toPx()
+                val strokeWidthPx = 1.dp.toPx()
+                val random = Random(1337)
+                val lines = Path()
+
+                val dx = size.height
+                val dy = size.height
+                val length = sqrt(dx * dx + dy * dy)
+                val dirX = dx / length
+                val dirY = dy / length
+                val perpX = -dirY
+                val perpY = dirX
+                val steps = (length / stepPx).toInt().coerceAtLeast(1)
+
+                var x = -size.height
+                while (x < size.width) {
+                    var jitter = (random.nextFloat() * 2f - 1f) * jitterPx
+                    lines.moveTo(x + perpX * jitter, perpY * jitter)
+                    for (i in 1..steps) {
+                        val pos = length * i / steps
+                        jitter = (random.nextFloat() * 2f - 1f) * jitterPx
+                        lines.lineTo(
+                            x + dirX * pos + perpX * jitter,
+                            dirY * pos + perpY * jitter
                         )
                     }
-                    drawCircle(
-                        color = planetColor,
-                        radius = size.width,
-                        center = Offset(size.width / 2f, size.height + size.width * 0.4f)
+                    x += spacingPx
+                }
+
+                onDrawBehind {
+                    drawPath(
+                        path = lines,
+                        color = lineColor,
+                        style = Stroke(
+                            width = strokeWidthPx,
+                            cap = StrokeCap.Round,
+                            join = StrokeJoin.Round
+                        )
                     )
                 }
             }
     )
+}
+
+/**
+ * Hand-drawn replacement for Modifier.border: traces the rounded outline as a
+ * wobbly polyline with varying pen width so bubble outlines look pen-drawn.
+ */
+private fun Modifier.handDrawnOutline(
+    width: Dp,
+    color: Color,
+    topStart: Dp,
+    topEnd: Dp,
+    bottomStart: Dp,
+    bottomEnd: Dp
+): Modifier = drawWithCache {
+    val strokePx = width.toPx()
+    val jitterPx = 0.8.dp.toPx()
+    val inset = strokePx / 2f + jitterPx
+    val outline = Path().apply {
+        addRoundRect(
+            RoundRect(
+                left = inset,
+                top = inset,
+                right = size.width - inset,
+                bottom = size.height - inset,
+                topLeftCornerRadius = CornerRadius(topStart.toPx()),
+                topRightCornerRadius = CornerRadius(topEnd.toPx()),
+                bottomRightCornerRadius = CornerRadius(bottomEnd.toPx()),
+                bottomLeftCornerRadius = CornerRadius(bottomStart.toPx())
+            )
+        )
+    }
+    val measure = PathMeasure().apply { setPath(outline, false) }
+    val length = measure.length
+    val wobbly = Path()
+    if (length > 0f) {
+        val random = Random(4242)
+        val steps = (length / 8.dp.toPx()).toInt().coerceAtLeast(8)
+        for (i in 0 until steps) {
+            val point = measure.getPosition(length * i / steps)
+            val jitteredX = point.x + (random.nextFloat() * 2f - 1f) * jitterPx
+            val jitteredY = point.y + (random.nextFloat() * 2f - 1f) * jitterPx
+            if (i == 0) {
+                wobbly.moveTo(jitteredX, jitteredY)
+            } else {
+                wobbly.lineTo(jitteredX, jitteredY)
+            }
+        }
+        wobbly.close()
+    }
+    onDrawBehind {
+        if (!wobbly.isEmpty) {
+            drawPath(
+                path = wobbly,
+                color = color,
+                style = Stroke(
+                    width = strokePx,
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round
+                )
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -340,6 +435,7 @@ fun MessageBubble(
     metrics: MessageBubbleMetrics,
     threadReplyCount: Int = 0,
     highlighted: Boolean = false,
+    showClusterTimestamp: Boolean = false,
     onImageClick: (String) -> Unit,
     onShowMessage: (String) -> Unit,
     onReply: (Message) -> Unit = {},
@@ -348,17 +444,17 @@ fun MessageBubble(
 ) {
     // Detect April Fools/Cupertino mode via composition local
     val isCupertino = usesCupertinoUi()
+    val isDark = LocalDarkTheme.current
     val bubbleColor = if (isCupertino) {
         if (isMe) {
             // iMessage blue for outgoing
             Color(0xFF007AFF)
         } else {
-            // Gray for incoming - adaptive to light/dark mode
-            val isDark = isSystemInDarkTheme()
+            // Canonical iMessage incoming gray, adaptive to light/dark mode
             if (isDark) {
-                Color(0xFF333333) // dark gray
+                Color(0xFF262629) // iMessage dark gray
             } else {
-                Color(0xFFBBBBBB) // light gray
+                Color(0xFFE9E9EB) // iMessage light gray
             }
         }
     } else {
@@ -373,11 +469,11 @@ fun MessageBubble(
         if (isMe) {
             Color(0xFFFFFFFF) // white text on blue
         } else {
-            // Incoming dark-surface: use onSurface for high contrast instead of onSurfaceVariant
-            if (isSystemInDarkTheme()) {
-                Color(0xFFFFFFFF) // white on dark gray bubble
+            // Canonical iMessage incoming text: black on light gray, white on dark gray
+            if (isDark) {
+                Color(0xFFFFFFFF)
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                Color(0xFF000000)
             }
         }
     } else {
@@ -449,19 +545,31 @@ fun MessageBubble(
         stringResource(Res.string.message_accessibility, speaker, formattedTime, body)
     val copiedMessage = stringResource(Res.string.copied_to_clipboard)
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = metrics.itemSpacing)
-            .graphicsLayer {
-                scaleX = animScale.value
-                scaleY = animScale.value
-                alpha = ((animScale.value - 0.7f) / 0.3f).coerceIn(0f, 1f)
-                transformOrigin = TransformOrigin(if (isMe) 1f else 0f, 1f)
-            }
     ) {
+        if (isCupertino && showClusterTimestamp) {
+            Text(
+                text = formattedTime,
+                color = Color(0xFF8E8E93),
+                fontSize = 11.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 6.dp)
+            )
+        }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = animScale.value
+                    scaleY = animScale.value
+                    alpha = ((animScale.value - 0.7f) / 0.3f).coerceIn(0f, 1f)
+                    transformOrigin = TransformOrigin(if (isMe) 1f else 0f, 1f)
+                },
             horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start,
             verticalAlignment = Alignment.Bottom
         ) {
@@ -488,19 +596,24 @@ fun MessageBubble(
                                     )
                                 )
                                 .background(bubbleColor)
-                                .border(
-                                    width = if (highlighted) 3.dp else 1.5.dp,
-                                    color = if (highlighted) {
-                                        MaterialTheme.colorScheme.primary
+                                .then(
+                                    // iMessage bubbles have no outline; keep only the highlight ring
+                                    if (isCupertino && !highlighted) {
+                                        Modifier
                                     } else {
-                                        borderStrokeColor
-                                    },
-                                    shape = RoundedCornerShape(
-                                        topStart = 18.dp,
-                                        topEnd = 18.dp,
-                                        bottomStart = if (isMe) 18.dp else 4.dp,
-                                        bottomEnd = if (isMe) 4.dp else 18.dp
-                                    )
+                                        Modifier.handDrawnOutline(
+                                            width = if (highlighted) 3.dp else 1.5.dp,
+                                            color = if (highlighted) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                borderStrokeColor
+                                            },
+                                            topStart = 18.dp,
+                                            topEnd = 18.dp,
+                                            bottomStart = if (isMe) 18.dp else 4.dp,
+                                            bottomEnd = if (isMe) 4.dp else 18.dp
+                                        )
+                                    }
                                 )
                         }
                     )
@@ -528,7 +641,7 @@ fun MessageBubble(
                         )
                         Spacer(Modifier.height(6.dp))
                     }
-                    if (!isMe && msg.msgType != "sticker") {
+                    if (!isMe && !isCupertino && msg.msgType != "sticker") {
                         Text(
                             text = msg.senderName,
                             style = MaterialTheme.typography.labelSmall.copy(
@@ -574,7 +687,7 @@ fun MessageBubble(
                             }
                         )
                     }
-                    if (threadReplyCount > 0) {
+                    if (threadReplyCount > 0 && !isCupertino) {
                         Spacer(Modifier.height(6.dp))
                         Row(
                             modifier = Modifier
@@ -598,7 +711,7 @@ fun MessageBubble(
                             )
                         }
                     }
-                    if (msg.msgType != "sticker") {
+                    if (msg.msgType != "sticker" && !isCupertino) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.align(Alignment.End)

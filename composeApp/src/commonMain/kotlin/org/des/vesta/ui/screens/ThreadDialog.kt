@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.des.vesta.data.Message
 import org.des.vesta.data.stableId
+import org.des.vesta.platform.LocalSoundEnabled
+import org.des.vesta.platform.appSoundEffects
 import org.des.vesta.resources.Res
 import org.des.vesta.resources.close
 import org.des.vesta.resources.message_placeholder
@@ -90,6 +92,7 @@ fun ThreadDialog(
     val listState = rememberLazyListState()
     val rootScrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
+    val soundEnabled = LocalSoundEnabled.current
 
     val photoText = stringResource(Res.string.photo)
     val stickerPreviewText = stringResource(Res.string.sticker_preview)
@@ -105,8 +108,9 @@ fun ThreadDialog(
         else -> stickerPreviewText
     }
 
-    fun sendThreadMessage() {
+    fun sendThreadMessage(withClick: Boolean = true) {
         if (threadText.isBlank()) return
+        if (withClick && soundEnabled) appSoundEffects.playClick()
         onSend(threadText, threadReplyTarget ?: root)
         threadText = ""
         threadReplyTarget = null
@@ -275,7 +279,7 @@ fun ThreadDialog(
                     )
                     Spacer(Modifier.width(6.dp))
                     VestaIconButton(
-                        onClick = { sendThreadMessage() },
+                        onClick = { sendThreadMessage(withClick = false) },
                         enabled = threadText.isNotBlank(),
                         contentDescription = stringResource(Res.string.send_message)
                     ) {

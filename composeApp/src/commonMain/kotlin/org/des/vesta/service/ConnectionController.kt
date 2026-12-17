@@ -43,7 +43,11 @@ interface ConnectionController {
         password: String?,
         name: String,
         pubKey: String,
-        avatar: String?
+        avatar: String?,
+        bio: String? = null,
+        banner: String? = null,
+        font: String? = null,
+        color: String? = null
     )
 
     /** Clears the signed-in identity and opens a fresh unauthenticated socket. */
@@ -76,6 +80,10 @@ class MessengerConnectionCore(
     private var regName: String? = null
     private var regPubKey: String? = null
     private var regAvatar: String? = null
+    private var regBio: String? = null
+    private var regBanner: String? = null
+    private var regFont: String? = null
+    private var regColor: String? = null
 
     val isConnected: StateFlow<Boolean> = client.isConnected
 
@@ -98,6 +106,10 @@ class MessengerConnectionCore(
                             password = regPassword,
                             name = regName,
                             avatar = regAvatar,
+                            bio = regBio,
+                            banner = regBanner,
+                            font = regFont,
+                            color = regColor,
                             pub_key = regPubKey
                         )
                     )
@@ -122,13 +134,21 @@ class MessengerConnectionCore(
         password: String?,
         name: String,
         pubKey: String,
-        avatar: String?
+        avatar: String?,
+        bio: String?,
+        banner: String?,
+        font: String?,
+        color: String?
     ) {
         regId = id
         regPassword = password
         regName = name
         regPubKey = pubKey
         regAvatar = avatar
+        regBio = bio
+        regBanner = banner
+        regFont = font
+        regColor = color
 
         scope.launch {
             val privPem = runCatching { dao.getSetting("private_key_pem") }.getOrNull()
@@ -142,6 +162,10 @@ class MessengerConnectionCore(
                     password = password,
                     name = name,
                     avatar = avatar,
+                    bio = bio,
+                    banner = banner,
+                    font = font,
+                    color = color,
                     pub_key = pubKey
                 )
             )
@@ -154,6 +178,10 @@ class MessengerConnectionCore(
         regName = null
         regPubKey = null
         regAvatar = null
+        regBio = null
+        regBanner = null
+        regFont = null
+        regColor = null
         crypto = CryptoEngine()
         client.reconnect()
     }

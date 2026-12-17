@@ -118,6 +118,7 @@
     <string name="reduce_motion">Reduce Motion</string>
     <string name="reduce_motion_supporting">Disables animations and smooth scrolling</string>
     <string name="haptic_feedback">Haptic Feedback</string>
+    <string name="sound_effects">Sound Effects</string>
     <string name="link_warning">Link Warning</string>
     <string name="text_scale">Text Scale (%1$sx)</string>
     <string name="text_scale_small">Small</string>
@@ -217,4 +218,28 @@
     <!-- April Fools Cupertino theme -->
     <string name="seasonal_theme_april_fools">April Fools</string>
     <string name="seasonal_theme_april_fools_description">Cupertino style with Inter typography</string>
+
+    <!-- Profile customization -->
+    <string name="profile_customization">Profile customization</string>
+    <string name="profile_bio">Bio</string>
+    <string name="profile_bio_placeholder">Tell people a little about yourself</string>
+    <string name="profile_bio_counter">%1$d/%2$d</string>
+    <string name="profile_banner">Banner</string>
+    <string name="profile_banner_hint">Choose a gradient or upload your own image</string>
+    <string name="profile_change_banner">Change banner</string>
+    <string name="profile_remove_banner">Remove banner</string>
+    <string name="profile_banner_preset_description">Gradient banner %1$d</string>
+    <string name="profile_color">Profile colour</string>
+    <string name="profile_color_hint">Used to tint your profile banner and bio card</string>
+    <string name="profile_color_default">Theme default</string>
+    <string name="profile_color_seed_description">Profile colour %1$d</string>
+    <string name="profile_font">Profile font</string>
+    <string name="profile_font_hint">Applied to your bio only. Fonts download from Google Fonts when selected.</string>
+    <string name="profile_font_default">Theme default</string>
+    <string name="profile_font_loading">Downloading font…</string>
+    <string name="profile_font_failed">Couldn’t download this font. Check your connection and try again.</string>
+    <string name="profile_font_retry">Retry</string>
+    <string name="profile_title">Profile</string>
+    <string name="open_profile">Open profile</string>
+    <string name="profile_no_bio">No bio yet</string>
 </resources>

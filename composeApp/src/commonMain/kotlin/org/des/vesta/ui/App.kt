@@ -66,7 +66,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -78,7 +83,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.des.vesta.data.Chat
+import org.des.vesta.platform.LocalSoundEnabled
 import org.des.vesta.platform.PlatformBackHandler
+import org.des.vesta.platform.appSoundEffects
 import org.des.vesta.platform.usesCyrillicLocale
 import org.des.vesta.resources.Res
 import org.des.vesta.resources.add
@@ -115,6 +122,7 @@ import org.jetbrains.compose.resources.stringResource
 fun App(viewModel: MessengerViewModel, initialChatId: String? = null) {
     val isDarkMode by viewModel.isDarkMode.collectAsState()
     val highContrast by viewModel.highContrast.collectAsState()
+    val soundEnabled by viewModel.soundEnabled.collectAsState()
     val fontMultiplier by viewModel.fontSizeMultiplier.collectAsState()
     val seasonalThemePreference by viewModel.seasonalThemePreference.collectAsState()
     val appLanguageTag by viewModel.appLanguageTag.collectAsState()
@@ -135,7 +143,11 @@ fun App(viewModel: MessengerViewModel, initialChatId: String? = null) {
         )
     }
 
-    CompositionLocalProvider(LocalDensity provides scaledDensity) {
+    LaunchedEffect(Unit) { appSoundEffects }
+    CompositionLocalProvider(
+        LocalDensity provides scaledDensity,
+        LocalSoundEnabled provides soundEnabled
+    ) {
         VestaTheme(
             darkTheme = isDarkMode,
             highContrast = highContrast,
@@ -167,12 +179,16 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
     val hapticEnabled by viewModel.hapticEnabled.collectAsState()
     val reduceMotion by viewModel.reduceMotion.collectAsState()
     val appLanguageTag by viewModel.appLanguageTag.collectAsState()
+    val fontSizeMultiplier by viewModel.fontSizeMultiplier.collectAsState()
     val clipboardManager = LocalClipboardManager.current
     val idCopiedText = stringResource(Res.string.id_copied_to_clipboard)
 
     var selectedChatId by remember { mutableStateOf<String?>(incomingChatId) }
     var showAddContactDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var chatListSearchRequest by remember { mutableStateOf(0) }
+    var messageSearchRequest by remember { mutableStateOf(0) }
+    val soundEnabled = LocalSoundEnabled.current
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -194,8 +210,38 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
     }
 
     fun selectChat(id: String) {
+        if (soundEnabled) appSoundEffects.playClick()
         selectedChatId = id
         viewModel.setCurrentChat(id)
+    }
+
+    val textScaleSteps = remember { listOf(0.9f, 1.0f, 1.15f, 1.3f) }
+    fun stepTextScale(direction: Int) {
+        val current = fontSizeMultiplier
+        val next = if (direction > 0) {
+            textScaleSteps.firstOrNull { it > current + 0.001f } ?: textScaleSteps.last()
+        } else {
+            textScaleSteps.lastOrNull { it < current - 0.001f } ?: textScaleSteps.first()
+        }
+        viewModel.setFontSizeMultiplier(next)
+    }
+
+    fun requestFocusSearch() {
+        if (selectedChatId != null) {
+            messageSearchRequest++
+        } else {
+            chatListSearchRequest++
+        }
+    }
+
+    fun cycleChat(forward: Boolean) {
+        if (chats.isEmpty()) return
+        val currentIndex = chats.indexOfFirst { it.contactId == selectedChatId }
+        val nextIndex = when {
+            forward -> if (currentIndex == -1 || currentIndex >= chats.lastIndex) 0 else currentIndex + 1
+            else -> if (currentIndex <= 0) chats.lastIndex else currentIndex - 1
+        }
+        selectChat(chats[nextIndex].contactId)
     }
 
     LaunchedEffect(authMessage) {
@@ -222,6 +268,48 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                 .focusRequester(rootFocusRequester)
                 .focusable()
                 .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    val shortcut = event.isCtrlPressed || event.isMetaPressed
+                    if (!shortcut || event.isAltPressed) return@onPreviewKeyEvent false
+                    when {
+                        event.key == Key.F -> {
+                            if (event.isShiftPressed) {
+                                chatListSearchRequest++
+                            } else {
+                                requestFocusSearch()
+                            }
+                            true
+                        }
+                        event.key == Key.Comma -> {
+                            showSettingsDialog = true
+                            true
+                        }
+                        event.key == Key.N -> {
+                            showAddContactDialog = true
+                            true
+                        }
+                        event.key == Key.Tab -> {
+                            cycleChat(forward = !event.isShiftPressed)
+                            true
+                        }
+                        event.key == Key.Equals ||
+                            event.key == Key.Plus ||
+                            event.key == Key.NumPadAdd -> {
+                            stepTextScale(1)
+                            true
+                        }
+                        event.key == Key.Minus || event.key == Key.NumPadSubtract -> {
+                            stepTextScale(-1)
+                            true
+                        }
+                        event.key == Key.Zero || event.key == Key.NumPad0 -> {
+                            viewModel.setFontSizeMultiplier(1.0f)
+                            true
+                        }
+                        else -> false
+                    }
+                }
+                .onKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown &&
                         event.key == Key.Escape &&
                         selectedChatId != null
@@ -260,6 +348,7 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                                 selectedChatId = selectedChatId,
                                 hapticEnabled = hapticEnabled,
                                 reduceMotion = reduceMotion,
+                                focusSearchRequest = chatListSearchRequest,
                                 modifier = Modifier.weight(1f),
                                 onChatClick = { selectChat(it) },
                                 onPinChat = { id, pinned -> viewModel.setChatPinned(id, pinned) },
@@ -279,6 +368,10 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                                     viewModel = viewModel,
                                     showHeader = true,
                                     onShowMessage = showMessage,
+                                    focusSearchRequest = messageSearchRequest,
+                                    onSearchClosed = {
+                                        runCatching { rootFocusRequester.requestFocus() }
+                                    },
                                     modifier = Modifier.fillMaxSize()
                                 )
                             }
@@ -331,6 +424,7 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                                         selectedChatId = selectedChatId,
                                         hapticEnabled = hapticEnabled,
                                         reduceMotion = reduceMotion,
+                                        focusSearchRequest = chatListSearchRequest,
                                         modifier = Modifier.fillMaxSize(),
                                         onChatClick = { selectChat(it) },
                                         onPinChat = { id, pinned -> viewModel.setChatPinned(id, pinned) },
@@ -342,6 +436,10 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                                         viewModel = viewModel,
                                         showHeader = false,
                                         onShowMessage = showMessage,
+                                        focusSearchRequest = messageSearchRequest,
+                                        onSearchClosed = {
+                                            runCatching { rootFocusRequester.requestFocus() }
+                                        },
                                         modifier = Modifier.fillMaxSize(),
                                         onBack = { deselectChat() }
                                     )

@@ -41,6 +41,13 @@ val LocalCupertinoUi = staticCompositionLocalOf { false }
 fun usesCupertinoUi(): Boolean = LocalCupertinoUi.current
 
 /**
+ * True while the in-app dark mode setting is active. Components that need
+ * light/dark-aware colors should read this instead of [isSystemInDarkTheme],
+ * which ignores the app's own toggle.
+ */
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
+/**
  * Material color scheme seeded from iOS system colors. It is used as the
  * compatibility layer for the few shared pieces that still read Material
  * roles (markdown code blocks, cards) and is converted into the real
@@ -77,7 +84,7 @@ internal fun cupertinoMaterialColorScheme(darkTheme: Boolean): ColorScheme {
             onError = Color.White,
             errorContainer = Color(0xFF930006),
             onErrorContainer = Color(0xFFFFDAD6),
-            outline = Color(0xFF8E8E93),
+            outline = Color(0xFFC6C6C8),
             outlineVariant = Color(0xFF38383A),
             scrim = Color.Black,
             surfaceBright = Color(0xFF2C2C2E),
@@ -116,15 +123,15 @@ internal fun cupertinoMaterialColorScheme(darkTheme: Boolean): ColorScheme {
             onError = Color.White,
             errorContainer = Color(0xFFFFDAD6),
             onErrorContainer = Color(0xFF410002),
-            outline = Color(0xFF8E8E93),
+            outline = Color(0xFFC6C6C8),
             outlineVariant = Color(0xFFC6C6C8),
             scrim = Color.Black,
             surfaceBright = Color.White,
             surfaceDim = Color(0xFFE5E5EA),
-            surfaceContainer = Color(0xFFF2F2F7),
-            surfaceContainerHigh = Color(0xFFE5E5EA),
-            surfaceContainerHighest = Color(0xFFD1D1D6),
-            surfaceContainerLow = Color(0xFFF7F7FA),
+            surfaceContainer = Color.White,
+            surfaceContainerHigh = Color(0xFFF9F9FB),
+            surfaceContainerHighest = Color(0xFFE5E5EA),
+            surfaceContainerLow = Color.White,
             surfaceContainerLowest = Color.White
         )
     }
@@ -229,7 +236,10 @@ fun VestaTheme(
         colorScheme = colorScheme,
         typography = typography
     ) {
-        CompositionLocalProvider(LocalCupertinoUi provides cupertino) {
+        CompositionLocalProvider(
+            LocalCupertinoUi provides cupertino,
+            LocalDarkTheme provides darkTheme
+        ) {
             if (cupertino) {
                 CupertinoTheme(
                     colorScheme = colorScheme.toCupertinoColorScheme(darkTheme),
