@@ -26,7 +26,8 @@ data class MessageMetadata(
     val replySender: String? = null,
     val replyPreview: String? = null,
     val replyType: String? = null,
-    val threadRoot: String? = null
+    val threadRoot: String? = null,
+    val voiceDurationMs: Long? = null
 )
 
 private val MessageMetadataJson = Json {
@@ -57,7 +58,8 @@ fun parseIncomingMetadata(data: JsonObject): MessageMetadata {
         replySender = data.stringField("reply_sender"),
         replyPreview = data.stringField("reply_preview"),
         replyType = data.stringField("reply_type"),
-        threadRoot = threadRoot
+        threadRoot = threadRoot,
+        voiceDurationMs = data.stringField("voice_duration_ms")?.toLongOrNull()
     )
 }
 
@@ -70,6 +72,7 @@ fun MessageMetadata.putInto(builder: JsonObjectBuilder) {
     replyPreview?.takeIf { it.isNotBlank() }?.let { builder.put("reply_preview", it) }
     replyType?.takeIf { it.isNotBlank() }?.let { builder.put("reply_type", it) }
     threadRoot?.takeIf { it.isNotBlank() }?.let { builder.put("thread_root", it) }
+    voiceDurationMs?.takeIf { it > 0L }?.let { builder.put("voice_duration_ms", it) }
 }
 
 private fun JsonObject.stringField(key: String): String? =

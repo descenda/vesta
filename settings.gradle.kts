@@ -52,6 +52,9 @@ dependencyResolutionManagement {
         maven("https://maven.aliyun.com/repository/public") {
             content { excludeGroup("com.google.devtools.ksp") }
         }
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.k2-fsa.sherpa-onnx") }
+        }
         mavenCentral()
     }
 }

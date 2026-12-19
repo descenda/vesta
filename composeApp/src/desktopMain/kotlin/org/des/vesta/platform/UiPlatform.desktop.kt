@@ -5,6 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.des.vesta.resources.Res
@@ -13,6 +18,18 @@ import org.jetbrains.compose.resources.getString
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
+
+@OptIn(ExperimentalComposeUiApi::class)
+actual fun Modifier.canvasWheelZoom(
+    onScroll: (position: Offset, scrollDelta: Offset) -> Unit
+): Modifier = this.onPointerEvent(PointerEventType.Scroll) { event ->
+    val change = event.changes.firstOrNull() ?: return@onPointerEvent
+    val delta = change.scrollDelta
+    if (delta != Offset.Zero) {
+        onScroll(change.position, delta)
+        change.consume()
+    }
+}
 
 @Composable
 actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) {

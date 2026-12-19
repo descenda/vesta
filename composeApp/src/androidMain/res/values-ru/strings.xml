@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">vesta</string>
-    <string name="channel_service_name">Служба Vesta</string>
+    <string name="channel_service_name">служба vesta</string>
     <string name="channel_messages_name">Новые сообщения</string>
-    <string name="service_active_title">Vesta работает</string>
-    <string name="service_active_text">Ожидание входящих защищённых сообщений...</string>
+    <string name="service_active_title">vesta работает</string>
+    <string name="service_active_text">Ожидание новых сообщений...</string>
 </resources>

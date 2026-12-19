@@ -2,9 +2,9 @@
 <resources>
     <!-- Бренд / общее -->
     <string name="app_name">vesta</string>
-    <string name="brand_name">VESTA</string>
-    <string name="app_tagline">Безопасный обмен сообщениями на устройстве</string>
-    <string name="logo_content_description">Логотип Vesta Messenger</string>
+    <string name="brand_name">vesta</string>
+    <string name="app_tagline">общайся с друзьями</string>
+    <string name="logo_content_description">Логотип vesta</string>
     <string name="add_new_contact">Добавить контакт</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="copy_user_id">Скопировать ID пользователя</string>
@@ -50,7 +50,7 @@
     <string name="no_chats_found">Чаты не найдены.</string>
     <string name="pinned_chat">Закреплённый чат</string>
     <string name="draft_label">Черновик: %1$s</string>
-    <string name="secure_tunnel">Защищённый канал</string>
+    <string name="secure_tunnel">в сети</string>
     <string name="pending">Ожидание...</string>
     <string name="chat_options">Параметры чата</string>
     <string name="unpin">Открепить</string>
@@ -73,8 +73,13 @@
     <string name="open_stickers">Открыть стикеры</string>
     <string name="attach_photo">Прикрепить фото</string>
     <string name="choose_image">Выберите изображение</string>
-    <string name="send_quick_voice_note">Отправить голосовое сообщение</string>
-    <string name="greeting_sent">Приветствие отправлено!</string>
+    <string name="record_voice_message">Записать голосовое сообщение</string>
+    <string name="stop_recording_voice">Отправить голосовое сообщение</string>
+    <string name="cancel_recording">Отменить запись</string>
+    <string name="recording_voice_message">Запись %1$s</string>
+    <string name="microphone_permission_required">Для голосовых сообщений нужно разрешение на использование микрофона</string>
+    <string name="voice_recording_failed">Не удалось записать голосовое сообщение</string>
+    <string name="voice_playback_failed">Не удалось воспроизвести голосовое сообщение</string>
     <string name="message_placeholder">Сообщение</string>
     <string name="send_message">Отправить сообщение</string>
     <string name="close">Закрыть</string>
@@ -88,6 +93,9 @@
     <string name="shared_photo">Отправленное фото</string>
     <string name="you">Вы</string>
     <string name="photo">Фото</string>
+    <string name="voice_message">Голосовое сообщение</string>
+    <string name="play_voice_message">Воспроизвести голосовое сообщение</string>
+    <string name="pause_voice_message">Приостановить голосовое сообщение</string>
     <string name="message_accessibility">%1$s, %2$s: %3$s</string>
     <string name="open_external_link">Открыть внешнюю ссылку</string>
     <string name="open_link_warning">Открыть эту ссылку в браузере?</string>
@@ -146,13 +154,14 @@
     <!-- Фоновые уведомления -->
     <string name="notification_sent_sticker">Отправлен стикер</string>
     <string name="notification_sent_photo">Отправлено фото</string>
+    <string name="notification_sent_voice">Отправлено голосовое сообщение</string>
     <string name="notification_new_message">Новое сообщение</string>
 
     <!-- Значения стикеров -->
     <string name="sticker_value_unknown">Неизвестно</string>
     <string name="sticker_value_error">Ошибка</string>
     <string name="sticker_greeting_hello">Привет!</string>
-    <string name="sticker_status_secure">Защищено</string>
+    <string name="sticker_status_secure">Всё хорошо</string>
 
     <!-- Replies and threads -->
     <string name="reply">Ответить</string>
@@ -242,4 +251,40 @@
     <string name="profile_title">Профиль</string>
     <string name="open_profile">Открыть профиль</string>
     <string name="profile_no_bio">Описание ещё не заполнено</string>
+
+    <!-- Speech to text -->
+    <string name="speech_to_text">Распознавание речи</string>
+    <string name="speech_to_text_supporting">Расшифровывайте голосовые сообщения на этом устройстве с помощью Whisper Tiny. Модель не входит в приложение и загружается при установке.</string>
+    <string name="speech_model_install">Установить Whisper Tiny</string>
+    <string name="speech_model_downloading">Загрузка Whisper Tiny… %1$d%</string>
+    <string name="speech_model_installing">Установка Whisper Tiny…</string>
+    <string name="speech_model_ready">Whisper Tiny установлена. Голосовые сообщения расшифровываются на этом устройстве.</string>
+    <string name="speech_model_failed">Не удалось установить Whisper Tiny. Проверьте подключение и попробуйте снова.</string>
+    <string name="speech_model_remove">Удалить модель</string>
+    <string name="speech_model_cancel">Отменить загрузку</string>
+    <string name="speech_retry">Повторить</string>
+    <string name="voice_transcribing">Расшифровка…</string>
+    <string name="voice_transcription_failed">Не удалось расшифровать это голосовое сообщение.</string>
+
+    <!-- Canvas -->
+    <string name="open_canvas">Открыть холст</string>
+    <string name="open_chat">Открыть чат</string>
+    <string name="canvas_add_note">Заметка</string>
+    <string name="canvas_add_media">Фото или GIF</string>
+    <string name="canvas_new_note_title">Новая заметка</string>
+    <string name="canvas_edit_note_title">Редактировать заметку</string>
+    <string name="canvas_note_placeholder">Напишите что-нибудь…</string>
+    <string name="canvas_empty_title">Пустой холст</string>
+    <string name="canvas_empty_hint">Добавьте заметку, фото или GIF. Перемещайте и изменяйте размер где угодно.</string>
+    <string name="canvas_delete_item">Удалить элемент</string>
+    <string name="canvas_note_color">Цвета заметок</string>
+    <string name="canvas_color_option">Цвет заметки %1$d</string>
+    <string name="canvas_reset_view">Сбросить вид</string>
+    <string name="canvas_zoom_in">Приблизить</string>
+    <string name="canvas_zoom_out">Отдалить</string>
+    <string name="canvas_updated_preview">Холст обновлён</string>
+    <string name="canvas_image_too_large">Этот GIF слишком большой. Попробуйте выбрать поменьше.</string>
+    <string name="canvas_update_failed">Не удалось обновить холст.</string>
+    <string name="canvas_image_description">Изображение на холсте</string>
+    <string name="canvas_resize_item">Изменить размер элемента</string>
 </resources>

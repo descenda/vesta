@@ -20,6 +20,8 @@ kotlinxDatetime = "0.7.1"
 cryptography = "0.6.0"
 materialIcons = "1.7.3"
 cupertino = "0.1.0-alpha04"
+sherpaOnnx = "v2.0.4"
+commonsCompress = "1.27.1"
 
 junit = "4.13.2"
 
@@ -58,6 +60,16 @@ compose-components-resources = { group = "org.jetbrains.compose.components", nam
 compose-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "materialIcons" }
 compose-cupertino = { group = "io.github.alexzhirkevich", name = "cupertino", version.ref = "cupertino" }
 compose-cupertino-icons = { group = "io.github.alexzhirkevich", name = "cupertino-icons-extended", version.ref = "cupertino" }
+
+sherpa-onnx-android = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx", version.ref = "sherpaOnnx" }
+sherpa-onnx-jvm = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx-jvm", version.ref = "sherpaOnnx" }
+sherpa-onnx-native-lib-linux-x64 = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx-native-lib-linux-x64", version.ref = "sherpaOnnx" }
+sherpa-onnx-native-lib-linux-aarch64 = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx-native-lib-linux-aarch64", version.ref = "sherpaOnnx" }
+sherpa-onnx-native-lib-osx-x64 = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx-native-lib-osx-x64", version.ref = "sherpaOnnx" }
+sherpa-onnx-native-lib-osx-aarch64 = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx-native-lib-osx-aarch64", version.ref = "sherpaOnnx" }
+sherpa-onnx-native-lib-win-x64 = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx-native-lib-win-x64", version.ref = "sherpaOnnx" }
+sherpa-onnx-native-lib-win-arm64 = { group = "com.github.k2-fsa.sherpa-onnx", name = "sherpa-onnx-native-lib-win-arm64", version.ref = "sherpaOnnx" }
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

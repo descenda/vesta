@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Settings
@@ -101,6 +103,8 @@ import org.des.vesta.resources.copy_user_id
 import org.des.vesta.resources.id_copied_to_clipboard
 import org.des.vesta.resources.id_label
 import org.des.vesta.resources.no_chat_selected
+import org.des.vesta.resources.open_canvas
+import org.des.vesta.resources.open_chat
 import org.des.vesta.resources.open_settings
 import org.des.vesta.resources.select_chat_subtitle
 import org.des.vesta.resources.select_chat_title
@@ -184,6 +188,7 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
     val idCopiedText = stringResource(Res.string.id_copied_to_clipboard)
 
     var selectedChatId by remember { mutableStateOf<String?>(incomingChatId) }
+    var canvasMode by remember { mutableStateOf(false) }
     var showAddContactDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
     var chatListSearchRequest by remember { mutableStateOf(0) }
@@ -206,11 +211,13 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
 
     fun deselectChat() {
         selectedChatId = null
+        canvasMode = false
         viewModel.setCurrentChat(null)
     }
 
     fun selectChat(id: String) {
         if (soundEnabled) appSoundEffects.playClick()
+        if (selectedChatId != id) canvasMode = false
         selectedChatId = id
         viewModel.setCurrentChat(id)
     }
@@ -254,6 +261,7 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
 
     LaunchedEffect(incomingChatId) {
         if (incomingChatId != null) {
+            if (selectedChatId != incomingChatId) canvasMode = false
             selectedChatId = incomingChatId
             viewModel.setCurrentChat(incomingChatId)
         }
@@ -372,7 +380,9 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                                     onSearchClosed = {
                                         runCatching { rootFocusRequester.requestFocus() }
                                     },
-                                    modifier = Modifier.fillMaxSize()
+                                    modifier = Modifier.fillMaxSize(),
+                                    canvasMode = canvasMode,
+                                    onCanvasModeChange = { canvasMode = it }
                                 )
                             }
                         }
@@ -385,6 +395,8 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                                 chats = chats,
                                 myId = myId,
                                 isConnected = isConnected,
+                                canvasMode = canvasMode,
+                                onToggleCanvas = { canvasMode = !canvasMode },
                                 onBack = { deselectChat() },
                                 onCopyId = {
                                     clipboardManager.setText(AnnotatedString(myId))
@@ -441,7 +453,9 @@ fun MainScreen(viewModel: MessengerViewModel, incomingChatId: String? = null) {
                                             runCatching { rootFocusRequester.requestFocus() }
                                         },
                                         modifier = Modifier.fillMaxSize(),
-                                        onBack = { deselectChat() }
+                                        onBack = { deselectChat() },
+                                        canvasMode = canvasMode,
+                                        onCanvasModeChange = { canvasMode = it }
                                     )
                                 }
                             }
@@ -522,6 +536,8 @@ private fun MobileTopBar(
     chats: List<Chat>,
     myId: String,
     isConnected: Boolean,
+    canvasMode: Boolean,
+    onToggleCanvas: () -> Unit,
     onBack: () -> Unit,
     onCopyId: () -> Unit,
     onAddContact: () -> Unit,
@@ -530,6 +546,9 @@ private fun MobileTopBar(
     val backText = stringResource(Res.string.back_to_chats_list)
     val addContactText = stringResource(Res.string.add_new_contact)
     val settingsText = stringResource(Res.string.open_settings)
+    val canvasToggleText = stringResource(
+        if (canvasMode) Res.string.open_chat else Res.string.open_canvas
+    )
 
     TopAppBar(
         title = {
@@ -575,6 +594,16 @@ private fun MobileTopBar(
                     modifier = Modifier.semantics { contentDescription = settingsText }
                 ) {
                     Icon(Icons.Default.Settings, contentDescription = null)
+                }
+            } else {
+                IconButton(
+                    onClick = onToggleCanvas,
+                    modifier = Modifier.semantics { contentDescription = canvasToggleText }
+                ) {
+                    Icon(
+                        if (canvasMode) Icons.AutoMirrored.Filled.Chat else Icons.Default.Brush,
+                        contentDescription = null
+                    )
                 }
             }
         },

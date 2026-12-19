@@ -2,9 +2,9 @@
 <resources>
     <!-- 品牌 / 通用 -->
     <string name="app_name">vesta</string>
-    <string name="brand_name">VESTA</string>
-    <string name="app_tagline">安全的设备内消息传输</string>
-    <string name="logo_content_description">Vesta Messenger 标志</string>
+    <string name="brand_name">vesta</string>
+    <string name="app_tagline">和朋友聊聊天</string>
+    <string name="logo_content_description">vesta 标志</string>
     <string name="add_new_contact">添加新联系人</string>
     <string name="open_settings">打开设置</string>
     <string name="copy_user_id">复制用户 ID</string>
@@ -50,7 +50,7 @@
     <string name="no_chats_found">未找到聊天。</string>
     <string name="pinned_chat">已置顶聊天</string>
     <string name="draft_label">草稿：%1$s</string>
-    <string name="secure_tunnel">安全通道</string>
+    <string name="secure_tunnel">在线</string>
     <string name="pending">等待中……</string>
     <string name="chat_options">聊天选项</string>
     <string name="unpin">取消置顶</string>
@@ -73,8 +73,13 @@
     <string name="open_stickers">打开贴纸</string>
     <string name="attach_photo">附加照片</string>
     <string name="choose_image">选择图片</string>
-    <string name="send_quick_voice_note">发送快速语音消息</string>
-    <string name="greeting_sent">问候语音已发送！</string>
+    <string name="record_voice_message">录制语音消息</string>
+    <string name="stop_recording_voice">发送语音消息</string>
+    <string name="cancel_recording">取消录音</string>
+    <string name="recording_voice_message">正在录音 %1$s</string>
+    <string name="microphone_permission_required">发送语音消息需要麦克风权限</string>
+    <string name="voice_recording_failed">无法录制语音消息</string>
+    <string name="voice_playback_failed">无法播放语音消息</string>
     <string name="message_placeholder">消息</string>
     <string name="send_message">发送消息</string>
     <string name="close">关闭</string>
@@ -88,6 +93,9 @@
     <string name="shared_photo">共享照片</string>
     <string name="you">你</string>
     <string name="photo">照片</string>
+    <string name="voice_message">语音消息</string>
+    <string name="play_voice_message">播放语音消息</string>
+    <string name="pause_voice_message">暂停播放语音消息</string>
     <string name="message_accessibility">%1$s 于 %2$s：%3$s</string>
     <string name="open_external_link">打开外部链接</string>
     <string name="open_link_warning">要在浏览器中打开此链接吗？</string>
@@ -146,13 +154,14 @@
     <!-- 后台通知 -->
     <string name="notification_sent_sticker">发送了一个贴纸</string>
     <string name="notification_sent_photo">发送了一张照片</string>
+    <string name="notification_sent_voice">发送了一条语音消息</string>
     <string name="notification_new_message">新消息</string>
 
     <!-- 贴纸值 -->
     <string name="sticker_value_unknown">未知</string>
     <string name="sticker_value_error">错误</string>
     <string name="sticker_greeting_hello">你好！</string>
-    <string name="sticker_status_secure">安全</string>
+    <string name="sticker_status_secure">一切顺利</string>
 
     <!-- Replies and threads -->
     <string name="reply">回复</string>
@@ -242,4 +251,40 @@
     <string name="profile_title">个人资料</string>
     <string name="open_profile">打开个人资料</string>
     <string name="profile_no_bio">暂无简介</string>
+
+    <!-- Speech to text -->
+    <string name="speech_to_text">语音转文字</string>
+    <string name="speech_to_text_supporting">使用 Whisper Tiny 在此设备上转写语音消息。模型不随应用提供，安装时会下载。</string>
+    <string name="speech_model_install">安装 Whisper Tiny</string>
+    <string name="speech_model_downloading">正在下载 Whisper Tiny… %1$d%</string>
+    <string name="speech_model_installing">正在安装 Whisper Tiny…</string>
+    <string name="speech_model_ready">Whisper Tiny 已安装。语音消息将在此设备上转写。</string>
+    <string name="speech_model_failed">无法安装 Whisper Tiny。请检查网络连接后重试。</string>
+    <string name="speech_model_remove">移除模型</string>
+    <string name="speech_model_cancel">取消下载</string>
+    <string name="speech_retry">重试</string>
+    <string name="voice_transcribing">正在转写…</string>
+    <string name="voice_transcription_failed">无法转写此语音消息。</string>
+
+    <!-- Canvas -->
+    <string name="open_canvas">打开画布</string>
+    <string name="open_chat">打开聊天</string>
+    <string name="canvas_add_note">便签</string>
+    <string name="canvas_add_media">照片或 GIF</string>
+    <string name="canvas_new_note_title">新建便签</string>
+    <string name="canvas_edit_note_title">编辑便签</string>
+    <string name="canvas_note_placeholder">写点什么…</string>
+    <string name="canvas_empty_title">空白画布</string>
+    <string name="canvas_empty_hint">添加便签、照片或 GIF，可随意移动和调整大小。</string>
+    <string name="canvas_delete_item">删除元素</string>
+    <string name="canvas_note_color">便签颜色</string>
+    <string name="canvas_color_option">便签颜色 %1$d</string>
+    <string name="canvas_reset_view">重置视图</string>
+    <string name="canvas_zoom_in">放大</string>
+    <string name="canvas_zoom_out">缩小</string>
+    <string name="canvas_updated_preview">画布已更新</string>
+    <string name="canvas_image_too_large">该 GIF 太大，请选择较小的文件。</string>
+    <string name="canvas_update_failed">无法更新画布。</string>
+    <string name="canvas_image_description">画布图片</string>
+    <string name="canvas_resize_item">调整元素大小</string>
 </resources>

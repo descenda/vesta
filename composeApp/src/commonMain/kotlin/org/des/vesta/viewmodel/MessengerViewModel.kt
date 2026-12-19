@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -15,15 +17,31 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.des.vesta.crypto.CryptoEngine
+import org.des.vesta.data.CANVAS_DEFAULT_NOTE_HEIGHT
+import org.des.vesta.data.CANVAS_DEFAULT_NOTE_WIDTH
+import org.des.vesta.data.CANVAS_KIND_GIF
+import org.des.vesta.data.CANVAS_KIND_IMAGE
+import org.des.vesta.data.CANVAS_KIND_TEXT
+import org.des.vesta.data.CANVAS_MAX_ITEM_SIZE
+import org.des.vesta.data.CANVAS_MIN_ITEM_SIZE
+import org.des.vesta.data.CanvasItem
+import org.des.vesta.data.CanvasOperation
 import org.des.vesta.data.Chat
+import org.des.vesta.data.MAX_CANVAS_IMAGE_BASE64_LENGTH
+import org.des.vesta.data.MAX_CANVAS_TEXT_LENGTH
 import org.des.vesta.data.Message
 import org.des.vesta.data.MessageMetadata
 import org.des.vesta.data.MessengerDao
 import org.des.vesta.data.Setting
+import org.des.vesta.data.canvasNoteColorKeys
+import org.des.vesta.data.decodeCanvasOperation
 import org.des.vesta.data.decodeMessageMetadata
+import org.des.vesta.data.encodeCanvasOperation
 import org.des.vesta.data.encodeMessageMetadata
 import org.des.vesta.data.parseIncomingMetadata
 import org.des.vesta.data.putInto
+import org.des.vesta.data.resolveCanvasPatch
+import org.des.vesta.data.resolveCanvasPut
 import org.des.vesta.data.stableId
 import org.des.vesta.di.AppGraph
 import org.des.vesta.fonts.MAX_PROFILE_BIO_LENGTH
@@ -42,11 +60,14 @@ import org.des.vesta.platform.ioDispatcher
 import org.des.vesta.profile.normalizeProfileColorSeed
 import org.des.vesta.resources.Res
 import org.des.vesta.resources.authentication_failed
+import org.des.vesta.resources.canvas_update_failed
+import org.des.vesta.resources.canvas_updated_preview
 import org.des.vesta.resources.id_must_be_six_digits
 import org.des.vesta.resources.invalid_id_or_password
 import org.des.vesta.resources.new_password_assigned
 import org.des.vesta.resources.notification_sent_photo
 import org.des.vesta.resources.notification_sent_sticker
+import org.des.vesta.resources.notification_sent_voice
 import org.des.vesta.resources.password_cannot_be_empty
 import org.des.vesta.resources.password_rotation_failed
 import org.des.vesta.resources.registration_failed
@@ -169,6 +190,7 @@ class MessengerViewModel(
     private var currentChatId: String? = null
 
     private val incomingChunks = mutableMapOf<String, IncomingChunkBuffer>()
+    private val canvasSendMutex = Mutex()
 
     val allChats: StateFlow<List<Chat>> = dao.getAllChats()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -499,6 +521,7 @@ class MessengerViewModel(
         connection.clearRegistration()
         dao.deleteAllMessages()
         dao.deleteAllChats()
+        dao.deleteAllCanvasItems()
         accountScopedSettingKeys.forEach { key -> dao.deleteSetting(key) }
     }
 
@@ -598,6 +621,7 @@ class MessengerViewModel(
 
     fun deleteChat(contactId: String) {
         viewModelScope.launch {
+            dao.deleteCanvasItemsForChat(contactId)
             dao.deleteMessagesForChat(contactId)
             dao.deleteChat(contactId)
         }
@@ -810,6 +834,10 @@ class MessengerViewModel(
                     val decrypted = withContext(ioDispatcher) {
                         crypto.decryptFernet(contentEncrypted, fernetKey)
                     }
+                    if (msgType == "canvas") {
+                        handleIncomingCanvasOperation(from, decrypted)
+                        return
+                    }
                     val timestamp = currentTimeMillis().toString()
                     val msg = Message(
                         contactId = from,
@@ -827,6 +855,7 @@ class MessengerViewModel(
                     val preview = when (msgType) {
                         "text" -> markdownToPlainText(decrypted).ifBlank { decrypted }
                         "image" -> getString(Res.string.notification_sent_photo)
+                        "voice" -> getString(Res.string.notification_sent_voice)
                         else -> getString(Res.string.notification_sent_sticker)
                     }
                     dao.updateLastMessage(from, preview, msg.timestamp, unreadIncrement)
@@ -866,6 +895,10 @@ class MessengerViewModel(
                         val decrypted = withContext(ioDispatcher) {
                             crypto.decryptFernet(fullEncrypted, fernetKey)
                         }
+                        if (buffer.msgType == "canvas") {
+                            handleIncomingCanvasOperation(from, decrypted)
+                            return
+                        }
                         val timestamp = currentTimeMillis().toString()
                         val msg = Message(
                             contactId = from,
@@ -882,6 +915,7 @@ class MessengerViewModel(
                         val preview = when (buffer.msgType) {
                             "text" -> markdownToPlainText(decrypted).ifBlank { decrypted }
                             "image" -> getString(Res.string.notification_sent_photo)
+                            "voice" -> getString(Res.string.notification_sent_voice)
                             else -> getString(Res.string.notification_sent_sticker)
                         }
                         dao.updateLastMessage(from, preview, timestamp, unreadIncrement)
@@ -997,12 +1031,14 @@ class MessengerViewModel(
         contactId: String,
         content: String,
         isImage: Boolean = false,
+        isVoice: Boolean = false,
+        voiceDurationMs: Long? = null,
         replyTo: Message? = null
     ) {
         viewModelScope.launch {
             val chat = dao.getChat(contactId) ?: return@launch
             val fernetKey = chat.fernetKey ?: return@launch
-            val metadata = buildOutgoingMetadata(replyTo)
+            val metadata = buildOutgoingMetadata(replyTo, voiceDurationMs)
             val timestamp = currentTimeMillis().toString()
 
             try {
@@ -1010,7 +1046,11 @@ class MessengerViewModel(
                     crypto.encryptFernet(content, fernetKey)
                 }
 
-                val msgType = if (isImage) "image" else "text"
+                val msgType = when {
+                    isImage -> "image"
+                    isVoice -> "voice"
+                    else -> "text"
+                }
                 val maxChunkSize = 12000 // 12 KB
 
                 if (encrypted.length <= maxChunkSize) {
@@ -1160,9 +1200,14 @@ class MessengerViewModel(
         dao.insertMessage(msg)
     }
 
-    private fun buildOutgoingMetadata(replyTo: Message?): MessageMetadata {
+    private fun buildOutgoingMetadata(
+        replyTo: Message?,
+        voiceDurationMs: Long? = null
+    ): MessageMetadata {
         val uid = randomUuid()
-        if (replyTo == null) return MessageMetadata(uid = uid)
+        if (replyTo == null) {
+            return MessageMetadata(uid = uid, voiceDurationMs = voiceDurationMs)
+        }
 
         val targetMeta = decodeMessageMetadata(replyTo.metadata)
         val targetUid = replyTo.stableId()
@@ -1187,16 +1232,280 @@ class MessengerViewModel(
             replySender = senderName,
             replyPreview = preview,
             replyType = replyTo.msgType,
-            threadRoot = rootUid
+            threadRoot = rootUid,
+            voiceDurationMs = voiceDurationMs
         )
     }
 
     private suspend fun previewFor(content: String, msgType: String): String =
-        if (msgType == "text") {
-            markdownToPlainText(content).ifBlank { content }
-        } else {
-            getString(Res.string.notification_sent_photo)
+        when (msgType) {
+            "text" -> markdownToPlainText(content).ifBlank { content }
+            "image" -> getString(Res.string.notification_sent_photo)
+            "voice" -> getString(Res.string.notification_sent_voice)
+            else -> getString(Res.string.notification_sent_sticker)
         }
+
+    fun getCanvasItems(contactId: String) = dao.getCanvasItems(contactId)
+
+    private suspend fun applyCanvasOperation(contactId: String, operation: CanvasOperation): Boolean {
+        return when (operation.op) {
+            "put" -> {
+                val existing = dao.getCanvasItem(contactId, operation.uid)
+                val fallbackZ = (dao.maxCanvasZIndex(contactId) ?: 0) + 1
+                val item = operation.resolveCanvasPut(
+                    contactId = contactId,
+                    existing = existing,
+                    fallbackZIndex = fallbackZ,
+                    now = currentTimeMillis()
+                ) ?: return false
+                dao.upsertCanvasItem(item)
+                true
+            }
+
+            "patch" -> {
+                val existing = dao.getCanvasItem(contactId, operation.uid) ?: return false
+                val updated = operation.resolveCanvasPatch(existing, currentTimeMillis()) ?: return false
+                dao.upsertCanvasItem(updated)
+                true
+            }
+
+            "delete" -> {
+                dao.getCanvasItem(contactId, operation.uid) ?: return false
+                dao.deleteCanvasItem(contactId, operation.uid)
+                true
+            }
+
+            else -> false
+        }
+    }
+
+    private suspend fun handleIncomingCanvasOperation(contactId: String, payload: String) {
+        val operation = decodeCanvasOperation(payload) ?: return
+        if (!applyCanvasOperation(contactId, operation)) return
+        val unreadIncrement = if (currentChatId == contactId) {
+            0
+        } else if (operation.op == "put") {
+            1
+        } else {
+            0
+        }
+        dao.updateLastMessage(
+            contactId,
+            getString(Res.string.canvas_updated_preview),
+            currentTimeMillis().toString(),
+            unreadIncrement
+        )
+        if (operation.op == "put" && _soundEnabled.value) {
+            appSoundEffects.playMessageIncoming()
+        }
+    }
+
+    private suspend fun notifyCanvasFailure() {
+        showNotice(getString(Res.string.canvas_update_failed))
+    }
+
+    private suspend fun sendCanvasOperationLocked(
+        contactId: String,
+        operation: CanvasOperation
+    ): Boolean {
+        val chat = dao.getChat(contactId) ?: return false
+        val fernetKey = chat.fernetKey ?: return false
+        return try {
+            val payload = encodeCanvasOperation(operation)
+            val encrypted = withContext(ioDispatcher) {
+                crypto.encryptFernet(payload, fernetKey)
+            }
+            val myName = _userName.value
+            val maxChunkSize = 12000
+            if (encrypted.length <= maxChunkSize) {
+                connection.sendPacket(
+                    Packet(
+                        action = "route",
+                        to = contactId,
+                        data = buildJsonObject {
+                            put("type", "msg")
+                            put("msg_type", "canvas")
+                            put("content", encrypted)
+                            put("sender_name", myName)
+                        }
+                    )
+                )
+            } else {
+                val msgId = randomUuid()
+                val chunks = encrypted.chunked(maxChunkSize)
+                var allSuccess = true
+                for ((index, chunk) in chunks.withIndex()) {
+                    val success = connection.sendPacket(
+                        Packet(
+                            action = "route",
+                            to = contactId,
+                            data = buildJsonObject {
+                                put("type", "chunk")
+                                put("msg_id", msgId)
+                                put("index", index)
+                                put("total", chunks.size)
+                                put("msg_type", "canvas")
+                                put("content", chunk)
+                                put("sender_name", myName)
+                            }
+                        )
+                    )
+                    if (!success) {
+                        allSuccess = false
+                        break
+                    }
+                }
+                allSuccess
+            }
+        } catch (e: Exception) {
+            println("Vesta: failed to send canvas operation: ${e.message}")
+            false
+        }
+    }
+
+    private suspend fun updateCanvasPreview(contactId: String) {
+        dao.updateLastMessage(
+            contactId,
+            getString(Res.string.canvas_updated_preview),
+            currentTimeMillis().toString(),
+            0
+        )
+    }
+
+    fun addCanvasNote(contactId: String, text: String, x: Float, y: Float, color: String) {
+        val noteText = text.trim().take(MAX_CANVAS_TEXT_LENGTH)
+        if (noteText.isEmpty()) return
+        viewModelScope.launch {
+            canvasSendMutex.withLock {
+                val now = currentTimeMillis()
+                val zIndex = (dao.maxCanvasZIndex(contactId) ?: 0) + 1
+                val operation = CanvasOperation(
+                    op = "put",
+                    uid = randomUuid(),
+                    kind = CANVAS_KIND_TEXT,
+                    text = noteText,
+                    x = x,
+                    y = y,
+                    width = CANVAS_DEFAULT_NOTE_WIDTH,
+                    height = CANVAS_DEFAULT_NOTE_HEIGHT,
+                    zIndex = zIndex,
+                    color = color.takeIf { it in canvasNoteColorKeys } ?: canvasNoteColorKeys.first(),
+                    authorId = _myId.value,
+                    authorName = _userName.value,
+                    createdAt = now,
+                    updatedAt = now
+                )
+                if (!applyCanvasOperation(contactId, operation)) return@withLock
+                if (sendCanvasOperationLocked(contactId, operation)) {
+                    updateCanvasPreview(contactId)
+                } else {
+                    dao.deleteCanvasItem(contactId, operation.uid)
+                    notifyCanvasFailure()
+                }
+            }
+        }
+    }
+
+    fun addCanvasImage(
+        contactId: String,
+        kind: String,
+        imageBase64: String,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float
+    ) {
+        if (kind != CANVAS_KIND_IMAGE && kind != CANVAS_KIND_GIF) return
+        if (imageBase64.isBlank() || imageBase64.length > MAX_CANVAS_IMAGE_BASE64_LENGTH) return
+        viewModelScope.launch {
+            canvasSendMutex.withLock {
+                val now = currentTimeMillis()
+                val zIndex = (dao.maxCanvasZIndex(contactId) ?: 0) + 1
+                val operation = CanvasOperation(
+                    op = "put",
+                    uid = randomUuid(),
+                    kind = kind,
+                    image = imageBase64,
+                    x = x,
+                    y = y,
+                    width = width.coerceIn(CANVAS_MIN_ITEM_SIZE, CANVAS_MAX_ITEM_SIZE),
+                    height = height.coerceIn(CANVAS_MIN_ITEM_SIZE, CANVAS_MAX_ITEM_SIZE),
+                    zIndex = zIndex,
+                    authorId = _myId.value,
+                    authorName = _userName.value,
+                    createdAt = now,
+                    updatedAt = now
+                )
+                if (!applyCanvasOperation(contactId, operation)) return@withLock
+                if (sendCanvasOperationLocked(contactId, operation)) {
+                    updateCanvasPreview(contactId)
+                } else {
+                    dao.deleteCanvasItem(contactId, operation.uid)
+                    notifyCanvasFailure()
+                }
+            }
+        }
+    }
+
+    fun updateCanvasItem(contactId: String, item: CanvasItem) {
+        viewModelScope.launch {
+            canvasSendMutex.withLock {
+                val existing = dao.getCanvasItem(contactId, item.uid) ?: return@withLock
+                val now = currentTimeMillis()
+                val nextX = item.x.takeIf { it.isFinite() } ?: existing.x
+                val nextY = item.y.takeIf { it.isFinite() } ?: existing.y
+                val nextWidth = item.width
+                    .takeIf { it.isFinite() && it > 0f }
+                    ?.coerceIn(CANVAS_MIN_ITEM_SIZE, CANVAS_MAX_ITEM_SIZE)
+                    ?: existing.width
+                val nextHeight = item.height
+                    .takeIf { it.isFinite() && it > 0f }
+                    ?.coerceIn(CANVAS_MIN_ITEM_SIZE, CANVAS_MAX_ITEM_SIZE)
+                    ?: existing.height
+                val nextText = if (existing.kind == CANVAS_KIND_TEXT) {
+                    item.text?.trim()?.take(MAX_CANVAS_TEXT_LENGTH)?.takeIf { it.isNotBlank() }
+                } else {
+                    null
+                }
+                val nextColor = item.color?.takeIf { it in canvasNoteColorKeys }
+                val operation = CanvasOperation(
+                    op = "patch",
+                    uid = existing.uid,
+                    x = nextX.takeIf { it != existing.x },
+                    y = nextY.takeIf { it != existing.y },
+                    width = nextWidth.takeIf { it != existing.width },
+                    height = nextHeight.takeIf { it != existing.height },
+                    text = nextText?.takeIf { it != existing.text },
+                    color = nextColor?.takeIf { it != existing.color },
+                    updatedAt = now
+                )
+                val updated = operation.resolveCanvasPatch(existing, now) ?: return@withLock
+                if (updated.copy(updatedAt = existing.updatedAt) == existing) return@withLock
+                dao.upsertCanvasItem(updated)
+                if (sendCanvasOperationLocked(contactId, operation)) {
+                    updateCanvasPreview(contactId)
+                } else {
+                    dao.upsertCanvasItem(existing)
+                    notifyCanvasFailure()
+                }
+            }
+        }
+    }
+
+    fun deleteCanvasItem(contactId: String, uid: String) {
+        viewModelScope.launch {
+            canvasSendMutex.withLock {
+                val existing = dao.getCanvasItem(contactId, uid) ?: return@withLock
+                dao.deleteCanvasItem(contactId, uid)
+                if (sendCanvasOperationLocked(contactId, CanvasOperation(op = "delete", uid = uid))) {
+                    updateCanvasPreview(contactId)
+                } else {
+                    dao.upsertCanvasItem(existing)
+                    notifyCanvasFailure()
+                }
+            }
+        }
+    }
 
     fun addContact(targetId: String) {
         viewModelScope.launch {

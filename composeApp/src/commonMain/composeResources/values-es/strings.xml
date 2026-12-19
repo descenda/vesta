@@ -2,9 +2,9 @@
 <resources>
     <!-- Marca / general -->
     <string name="app_name">vesta</string>
-    <string name="brand_name">VESTA</string>
-    <string name="app_tagline">Mensajería segura en el dispositivo</string>
-    <string name="logo_content_description">Logotipo de Vesta Messenger</string>
+    <string name="brand_name">vesta</string>
+    <string name="app_tagline">charla con tus amigos</string>
+    <string name="logo_content_description">Logotipo de vesta</string>
     <string name="add_new_contact">Agregar nuevo contacto</string>
     <string name="open_settings">Abrir ajustes</string>
     <string name="copy_user_id">Copiar ID de usuario</string>
@@ -50,7 +50,7 @@
     <string name="no_chats_found">No se encontraron chats.</string>
     <string name="pinned_chat">Chat fijado</string>
     <string name="draft_label">Borrador: %1$s</string>
-    <string name="secure_tunnel">Túnel seguro</string>
+    <string name="secure_tunnel">en línea</string>
     <string name="pending">Pendiente...</string>
     <string name="chat_options">Opciones del chat</string>
     <string name="unpin">Desfijar</string>
@@ -73,8 +73,13 @@
     <string name="open_stickers">Abrir stickers</string>
     <string name="attach_photo">Adjuntar foto</string>
     <string name="choose_image">Elegir imagen</string>
-    <string name="send_quick_voice_note">Enviar nota de voz rápida</string>
-    <string name="greeting_sent">¡Nota de voz de saludo enviada!</string>
+    <string name="record_voice_message">Grabar mensaje de voz</string>
+    <string name="stop_recording_voice">Enviar mensaje de voz</string>
+    <string name="cancel_recording">Cancelar grabación</string>
+    <string name="recording_voice_message">Grabando %1$s</string>
+    <string name="microphone_permission_required">Se necesita permiso del micrófono para los mensajes de voz</string>
+    <string name="voice_recording_failed">No se pudo grabar el mensaje de voz</string>
+    <string name="voice_playback_failed">No se pudo reproducir el mensaje de voz</string>
     <string name="message_placeholder">Mensaje</string>
     <string name="send_message">Enviar mensaje</string>
     <string name="close">Cerrar</string>
@@ -88,6 +93,9 @@
     <string name="shared_photo">Foto compartida</string>
     <string name="you">Tú</string>
     <string name="photo">Foto</string>
+    <string name="voice_message">Mensaje de voz</string>
+    <string name="play_voice_message">Reproducir mensaje de voz</string>
+    <string name="pause_voice_message">Pausar mensaje de voz</string>
     <string name="message_accessibility">%1$s a las %2$s: %3$s</string>
     <string name="open_external_link">Abrir enlace externo</string>
     <string name="open_link_warning">¿Quieres abrir este enlace en tu navegador?</string>
@@ -146,13 +154,14 @@
     <!-- Notificaciones en segundo plano -->
     <string name="notification_sent_sticker">Envió un sticker</string>
     <string name="notification_sent_photo">Envió una foto</string>
+    <string name="notification_sent_voice">Envió un mensaje de voz</string>
     <string name="notification_new_message">Nuevo mensaje</string>
 
     <!-- Valores de stickers -->
     <string name="sticker_value_unknown">Desconocido</string>
     <string name="sticker_value_error">Error</string>
     <string name="sticker_greeting_hello">¡Hola!</string>
-    <string name="sticker_status_secure">Seguro</string>
+    <string name="sticker_status_secure">Todo bien</string>
 
     <!-- Replies and threads -->
     <string name="reply">Responder</string>
@@ -242,4 +251,40 @@
     <string name="profile_title">Perfil</string>
     <string name="open_profile">Abrir perfil</string>
     <string name="profile_no_bio">Aún no hay biografía</string>
+
+    <!-- Speech to text -->
+    <string name="speech_to_text">Transcripción de voz</string>
+    <string name="speech_to_text_supporting">Transcribe mensajes de voz en este dispositivo con Whisper Tiny. El modelo no está incluido; se descarga al instalarlo.</string>
+    <string name="speech_model_install">Instalar Whisper Tiny</string>
+    <string name="speech_model_downloading">Descargando Whisper Tiny… %1$d%</string>
+    <string name="speech_model_installing">Instalando Whisper Tiny…</string>
+    <string name="speech_model_ready">Whisper Tiny está instalado. Los mensajes de voz se transcriben en este dispositivo.</string>
+    <string name="speech_model_failed">No se pudo instalar Whisper Tiny. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="speech_model_remove">Quitar modelo</string>
+    <string name="speech_model_cancel">Cancelar descarga</string>
+    <string name="speech_retry">Reintentar</string>
+    <string name="voice_transcribing">Transcribiendo…</string>
+    <string name="voice_transcription_failed">No se pudo transcribir este mensaje de voz.</string>
+
+    <!-- Canvas -->
+    <string name="open_canvas">Abrir lienzo</string>
+    <string name="open_chat">Abrir chat</string>
+    <string name="canvas_add_note">Nota</string>
+    <string name="canvas_add_media">Foto o GIF</string>
+    <string name="canvas_new_note_title">Nueva nota</string>
+    <string name="canvas_edit_note_title">Editar nota</string>
+    <string name="canvas_note_placeholder">Escribe algo…</string>
+    <string name="canvas_empty_title">Lienzo en blanco</string>
+    <string name="canvas_empty_hint">Añade una nota o una foto o GIF. Muévelos y cámbialos de tamaño donde quieras.</string>
+    <string name="canvas_delete_item">Eliminar elemento</string>
+    <string name="canvas_note_color">Colores de nota</string>
+    <string name="canvas_color_option">Color de nota %1$d</string>
+    <string name="canvas_reset_view">Restablecer vista</string>
+    <string name="canvas_zoom_in">Acercar</string>
+    <string name="canvas_zoom_out">Alejar</string>
+    <string name="canvas_updated_preview">Lienzo actualizado</string>
+    <string name="canvas_image_too_large">Ese GIF es demasiado grande. Prueba con uno más pequeño.</string>
+    <string name="canvas_update_failed">No se pudo actualizar el lienzo.</string>
+    <string name="canvas_image_description">Imagen del lienzo</string>
+    <string name="canvas_resize_item">Cambiar tamaño del elemento</string>
 </resources>

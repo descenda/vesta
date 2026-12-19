@@ -5,6 +5,9 @@ import org.des.vesta.data.MessengerDao
 import org.des.vesta.data.createAppDatabase
 import org.des.vesta.fonts.GoogleFontsRepository
 import org.des.vesta.network.AuthApi
+import org.des.vesta.platform.SpeechToTextEngine
+import org.des.vesta.platform.createSpeechToTextEngine
+import org.des.vesta.speech.VoiceTranscriptionRepository
 import org.des.vesta.service.ConnectionController
 import org.des.vesta.service.createConnectionController
 
@@ -18,4 +21,8 @@ object AppGraph {
     val authApi: AuthApi by lazy { AuthApi() }
     val connection: ConnectionController by lazy { createConnectionController(database) }
     val googleFonts: GoogleFontsRepository by lazy { GoogleFontsRepository() }
+    val speechToText: SpeechToTextEngine by lazy { createSpeechToTextEngine() }
+    val voiceTranscriptions: VoiceTranscriptionRepository by lazy {
+        VoiceTranscriptionRepository(speechToText)
+    }
 }

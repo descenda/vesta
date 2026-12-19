@@ -26,6 +26,15 @@ kotlin {
     }
 
     sourceSets {
+        val commonMain by getting
+        val androidMain by getting
+        val desktopMain by getting
+        val jvmSharedMain by creating {
+            dependsOn(commonMain)
+        }
+        androidMain.dependsOn(jvmSharedMain)
+        desktopMain.dependsOn(jvmSharedMain)
+
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -61,14 +70,22 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.play.services.location)
+            implementation(libs.sherpa.onnx.android)
+            implementation(libs.commons.compress)
         }
 
-        val desktopMain by getting {
-            dependencies {
-                implementation(compose.desktop.currentOs)
-                implementation(libs.kotlinx.coroutines.swing)
-                implementation(libs.ktor.client.okhttp)
-            }
+        desktopMain.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation(libs.kotlinx.coroutines.swing)
+            implementation(libs.ktor.client.okhttp)
+            implementation(libs.sherpa.onnx.jvm)
+            implementation(libs.sherpa.onnx.native.lib.linux.x64)
+            implementation(libs.sherpa.onnx.native.lib.linux.aarch64)
+            implementation(libs.sherpa.onnx.native.lib.osx.x64)
+            implementation(libs.sherpa.onnx.native.lib.osx.aarch64)
+            implementation(libs.sherpa.onnx.native.lib.win.x64)
+            implementation(libs.sherpa.onnx.native.lib.win.arm64)
+            implementation(libs.commons.compress)
         }
 
         commonTest.dependencies {
@@ -131,9 +148,9 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "Vesta"
+            packageName = "vesta"
             packageVersion = "1.0.0"
-            description = "Vesta secure messenger"
+            description = "vesta messenger"
         }
     }
 }

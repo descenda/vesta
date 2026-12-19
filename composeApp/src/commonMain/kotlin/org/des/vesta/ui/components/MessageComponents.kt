@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -40,12 +41,15 @@ import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.StickyNote2
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.WavingHand
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,9 +60,11 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,7 +94,12 @@ import androidx.compose.ui.unit.sp
 import org.des.vesta.data.Message
 import org.des.vesta.data.decodeMessageMetadata
 import org.des.vesta.data.stableId
+import org.des.vesta.di.AppGraph
+import org.des.vesta.platform.SpeechModelState
+import org.des.vesta.speech.VoiceTranscriptState
+import org.des.vesta.platform.appVoicePlayer
 import org.des.vesta.platform.decodeImageBitmap
+import org.des.vesta.platform.ioDispatcher
 import org.des.vesta.platform.formatDecimal
 import org.des.vesta.resources.Res
 import org.des.vesta.resources.avatar_description
@@ -99,9 +110,12 @@ import org.des.vesta.resources.message_accessibility
 import org.des.vesta.resources.open_external_link
 import org.des.vesta.resources.open_link
 import org.des.vesta.resources.open_link_warning
+import org.des.vesta.resources.pause_voice_message
 import org.des.vesta.resources.photo
+import org.des.vesta.resources.play_voice_message
 import org.des.vesta.resources.reply
 import org.des.vesta.resources.sent
+import org.des.vesta.resources.speech_retry
 import org.des.vesta.resources.shared_photo
 import org.des.vesta.resources.sticker_battery
 import org.des.vesta.resources.sticker_date
@@ -115,10 +129,18 @@ import org.des.vesta.resources.sticker_time
 import org.des.vesta.resources.thread_replies
 import org.des.vesta.resources.thread_reply_one
 import org.des.vesta.resources.unknown_sender
+import org.des.vesta.resources.voice_message
+import org.des.vesta.resources.voice_playback_failed
+import org.des.vesta.resources.voice_transcribing
+import org.des.vesta.resources.voice_transcription_failed
 import org.des.vesta.resources.you
 import org.des.vesta.util.base64Decode
 import org.des.vesta.util.formatTime
 import org.des.vesta.util.currentTimeMillis
+import org.des.vesta.util.formatVoiceDuration
+import org.des.vesta.util.parseWavDurationMs
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -511,6 +533,14 @@ fun MessageBubble(
     }
 
     val meta = remember(msg.metadata) { decodeMessageMetadata(msg.metadata) }
+    val transcriptionStates by AppGraph.voiceTranscriptions.states.collectAsState()
+    val voiceTranscript = if (msg.msgType == "voice") {
+        (transcriptionStates[msg.stableId()] as? VoiceTranscriptState.Ready)
+            ?.text
+            ?.takeIf { it.isNotBlank() }
+    } else {
+        null
+    }
     val replyToUid = meta?.replyTo?.takeIf { it.isNotBlank() }
     val unknownSenderText = stringResource(Res.string.unknown_sender)
     val quotedSender = if (
@@ -524,6 +554,11 @@ fun MessageBubble(
     }
     val quotedPreview = when (meta?.replyType) {
         "image" -> stringResource(Res.string.photo)
+        "voice" -> meta.replyTo?.let { uid ->
+            (transcriptionStates[uid] as? VoiceTranscriptState.Ready)
+                ?.text
+                ?.takeIf { it.isNotBlank() }
+        } ?: stringResource(Res.string.voice_message)
         "sticker" -> stringResource(Res.string.sticker_preview)
         else -> meta?.replyPreview.orEmpty()
     }
@@ -540,10 +575,15 @@ fun MessageBubble(
 
     val formattedTime = formatTime(msg.timestamp.toLongOrNull() ?: currentTimeMillis())
     val speaker = if (isMe) stringResource(Res.string.you) else msg.senderName
-    val body = if (msg.msgType == "image") stringResource(Res.string.photo) else msg.content
+    val body = when (msg.msgType) {
+        "image" -> stringResource(Res.string.photo)
+        "voice" -> voiceTranscript ?: stringResource(Res.string.voice_message)
+        else -> msg.content
+    }
     val accessibilityDescription =
         stringResource(Res.string.message_accessibility, speaker, formattedTime, body)
     val copiedMessage = stringResource(Res.string.copied_to_clipboard)
+    val playbackFailedMessage = stringResource(Res.string.voice_playback_failed)
 
     Column(
         modifier = Modifier
@@ -670,6 +710,15 @@ fun MessageBubble(
 
                         "sticker" -> StickerView(msg.content)
 
+                        "voice" -> VoiceMessageContent(
+                            messageId = msg.stableId(),
+                            contentBase64 = msg.content,
+                            durationHintMs = meta?.voiceDurationMs,
+                            textColor = textColor,
+                            bodyTextSize = metrics.bodyTextSize,
+                            onPlaybackError = { onShowMessage(playbackFailedMessage) }
+                        )
+
                         else -> MarkdownText(
                             text = msg.content,
                             linkColor = MaterialTheme.colorScheme.primary,
@@ -786,6 +835,190 @@ fun MessageBubble(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun VoiceMessageContent(
+    messageId: String,
+    contentBase64: String,
+    durationHintMs: Long?,
+    textColor: Color,
+    bodyTextSize: TextUnit,
+    onPlaybackError: () -> Unit
+) {
+    val player = remember { appVoicePlayer }
+    val activeId = player.activeId.value
+    val isPlaying = player.isPlaying.value
+    val playerPosition = player.positionMs.value
+    val playerDuration = player.durationMs.value
+    val errorCounter = player.errorCounter.value
+    val failedId = player.failedId.value
+
+    val active = activeId == messageId
+    val fallbackDurationMs = remember(contentBase64, durationHintMs) {
+        durationHintMs?.takeIf { it > 0L }
+            ?: runCatching { parseWavDurationMs(base64Decode(contentBase64)) }
+                .getOrDefault(0L)
+    }
+    val totalDurationMs = if (active && playerDuration > 0L) {
+        playerDuration
+    } else {
+        fallbackDurationMs
+    }
+    val positionMs = if (active) playerPosition.coerceAtLeast(0L) else 0L
+    val progress = if (active && totalDurationMs > 0L) {
+        (positionMs.toFloat() / totalDurationMs.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+
+    var lastErrorCounter by remember { mutableStateOf(errorCounter) }
+    LaunchedEffect(errorCounter) {
+        if (errorCounter > lastErrorCounter) {
+            if (failedId == messageId) onPlaybackError()
+            lastErrorCounter = errorCounter
+        }
+    }
+
+    val scope = rememberCoroutineScope()
+    var cachedBytes by remember(contentBase64) { mutableStateOf<ByteArray?>(null) }
+    var decoding by remember { mutableStateOf(false) }
+    val playLabel = stringResource(Res.string.play_voice_message)
+    val pauseLabel = stringResource(Res.string.pause_voice_message)
+    val transcribingLabel = stringResource(Res.string.voice_transcribing)
+    val transcriptionFailedLabel = stringResource(Res.string.voice_transcription_failed)
+    val retryLabel = stringResource(Res.string.speech_retry)
+
+    val speechModelState by AppGraph.speechToText.modelState.collectAsState()
+    val transcriptionStates by AppGraph.voiceTranscriptions.states.collectAsState()
+    val modelReady = speechModelState is SpeechModelState.Ready
+    val transcriptState = transcriptionStates[messageId]
+
+    LaunchedEffect(messageId, contentBase64, modelReady) {
+        if (modelReady) {
+            AppGraph.voiceTranscriptions.request(messageId, contentBase64)
+        }
+    }
+
+    Column(modifier = Modifier.widthIn(min = 180.dp, max = 260.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = {
+                    if (!decoding) {
+                        if (player.activeId.value == messageId) {
+                            player.toggle(messageId, cachedBytes ?: ByteArray(0))
+                        } else {
+                            val existing = cachedBytes
+                            if (existing != null) {
+                                player.toggle(messageId, existing)
+                            } else {
+                                decoding = true
+                                scope.launch {
+                                    val bytes = withContext(ioDispatcher) {
+                                        runCatching { base64Decode(contentBase64) }.getOrNull()
+                                    }
+                                    decoding = false
+                                    if (bytes == null || bytes.isEmpty()) {
+                                        onPlaybackError()
+                                    } else {
+                                        cachedBytes = bytes
+                                        player.toggle(messageId, bytes)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    imageVector = if (active && isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (active && isPlaying) pauseLabel else playLabel,
+                    tint = textColor,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(textColor.copy(alpha = 0.25f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(textColor)
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = formatVoiceDuration(totalDurationMs),
+                style = MaterialTheme.typography.labelMedium,
+                color = textColor.copy(alpha = 0.8f)
+            )
+        }
+
+        when (transcriptState) {
+            VoiceTranscriptState.Loading -> {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = transcribingLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = textColor.copy(alpha = 0.72f)
+                )
+            }
+
+            is VoiceTranscriptState.Ready -> {
+                val transcript = transcriptState.text.trim()
+                if (transcript.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = transcript,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = bodyTextSize * 0.82f,
+                            lineHeight = bodyTextSize * 1.2f
+                        ),
+                        color = textColor
+                    )
+                }
+            }
+
+            VoiceTranscriptState.Failed -> {
+                Spacer(Modifier.height(2.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = transcriptionFailedLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = textColor.copy(alpha = 0.8f),
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = {
+                            AppGraph.voiceTranscriptions.retry(messageId, contentBase64)
+                        },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.textButtonColors(contentColor = textColor)
+                    ) {
+                        Text(
+                            text = retryLabel,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+            }
+
+            null -> Unit
+        }
     }
 }
 

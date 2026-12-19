@@ -18,9 +18,11 @@ import org.des.vesta.network.Packet
 import org.des.vesta.platform.createPlatformNotifier
 import org.des.vesta.platform.ioDispatcher
 import org.des.vesta.resources.Res
+import org.des.vesta.resources.canvas_updated_preview
 import org.des.vesta.resources.notification_new_message
 import org.des.vesta.resources.notification_sent_photo
 import org.des.vesta.resources.notification_sent_sticker
+import org.des.vesta.resources.notification_sent_voice
 import org.des.vesta.ui.components.markdownToPlainText
 import org.jetbrains.compose.resources.getString
 
@@ -212,10 +214,12 @@ class MessengerConnectionCore(
                 ?: chat.displayName ?: from
 
             if (!isAppVisible) {
+                val msgType = data["msg_type"]?.jsonPrimitive?.contentOrNull
                 val preview = when {
                     type == "sticker" -> getString(Res.string.notification_sent_sticker)
-                    data["msg_type"]?.jsonPrimitive?.contentOrNull == "image" ->
-                        getString(Res.string.notification_sent_photo)
+                    msgType == "image" -> getString(Res.string.notification_sent_photo)
+                    msgType == "voice" -> getString(Res.string.notification_sent_voice)
+                    msgType == "canvas" -> getString(Res.string.canvas_updated_preview)
                     else -> decrypted?.let { markdownToPlainText(it).ifBlank { it } }
                         ?: getString(Res.string.notification_new_message)
                 }

@@ -33,6 +33,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -62,6 +63,7 @@ import org.des.vesta.fonts.DynamicFontState
 import org.des.vesta.fonts.MAX_PROFILE_BIO_LENGTH
 import org.des.vesta.fonts.googleFontCatalog
 import org.des.vesta.fonts.rememberDynamicFontFamily
+import org.des.vesta.platform.SpeechModelState
 import org.des.vesta.platform.compressImageToJpeg
 import org.des.vesta.platform.getSystemContrastLevel
 import org.des.vesta.platform.ioDispatcher
@@ -126,6 +128,16 @@ import org.des.vesta.resources.seasonal_themes
 import org.des.vesta.resources.seasonal_themes_supporting
 import org.des.vesta.resources.settings
 import org.des.vesta.resources.show_password
+import org.des.vesta.resources.speech_model_cancel
+import org.des.vesta.resources.speech_model_downloading
+import org.des.vesta.resources.speech_model_failed
+import org.des.vesta.resources.speech_model_install
+import org.des.vesta.resources.speech_model_installing
+import org.des.vesta.resources.speech_model_ready
+import org.des.vesta.resources.speech_model_remove
+import org.des.vesta.resources.speech_retry
+import org.des.vesta.resources.speech_to_text
+import org.des.vesta.resources.speech_to_text_supporting
 import org.des.vesta.resources.sound_effects
 import org.des.vesta.resources.text_scale
 import org.des.vesta.resources.text_scale_large
@@ -176,10 +188,13 @@ fun SettingsDialog(
     val soundEnabled by viewModel.soundEnabled.collectAsState()
     val appLanguageTag by viewModel.appLanguageTag.collectAsState()
     val seasonalThemePreference by viewModel.seasonalThemePreference.collectAsState()
+    val speechModelState by AppGraph.speechToText.modelState.collectAsState()
     val currentMonth = remember { currentMonthNumber() }
     val activeSeasonalTheme = remember(seasonalThemePreference, currentMonth) {
         resolveSeasonalTheme(seasonalThemePreference, currentMonth)
     }
+    // Force dialog to fill available screen height on mobile
+    val dialogModifier = remember { Modifier.fillMaxSize() }
 
     var tempName by remember { mutableStateOf(myName) }
     var tempBio by remember(myBio) { mutableStateOf(myBio.orEmpty()) }
@@ -240,6 +255,7 @@ fun SettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = dialogModifier,
         title = {
             Text(
                 stringResource(Res.string.settings),
@@ -832,6 +848,134 @@ fun SettingsDialog(
                             onClick = { viewModel.setFontSizeMultiplier(1.3f) },
                             label = { Text(stringResource(Res.string.text_scale_xl)) }
                         )
+                    }
+                }
+
+                HorizontalDivider()
+
+                // On-device speech-to-text model management
+                Text(
+                    stringResource(Res.string.speech_to_text),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    stringResource(Res.string.speech_to_text_supporting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                when (val state = speechModelState) {
+                    SpeechModelState.NotInstalled -> {
+                        VestaButton(
+                            onClick = { AppGraph.speechToText.installWhisperTiny() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(40.dp)
+                        ) {
+                            Text(
+                                stringResource(Res.string.speech_model_install),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+
+                    is SpeechModelState.Downloading -> {
+                        val totalBytes = state.totalBytes.coerceAtLeast(1L)
+                        val progress =
+                            (state.downloadedBytes.toFloat() / totalBytes.toFloat())
+                                .coerceIn(0f, 1f)
+                        val percent = (progress * 100f).toInt().coerceIn(0, 100)
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            stringResource(Res.string.speech_model_downloading, percent),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TextButton(onClick = {
+                            scope.launch {
+                                withContext(ioDispatcher) {
+                                    AppGraph.speechToText.removeModel()
+                                }
+                            }
+                        }) {
+                            Text(
+                                stringResource(Res.string.speech_model_cancel),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+
+                    SpeechModelState.Installing -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Text(
+                                stringResource(Res.string.speech_model_installing),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = {
+                                scope.launch {
+                                    withContext(ioDispatcher) {
+                                        AppGraph.speechToText.removeModel()
+                                    }
+                                }
+                            }) {
+                                Text(
+                                    stringResource(Res.string.cancel),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        }
+                    }
+
+                    SpeechModelState.Ready -> {
+                        Text(
+                            stringResource(Res.string.speech_model_ready),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TextButton(onClick = {
+                            scope.launch {
+                                withContext(ioDispatcher) {
+                                    AppGraph.speechToText.removeModel()
+                                }
+                            }
+                        }) {
+                            Text(
+                                stringResource(Res.string.speech_model_remove),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+
+                    SpeechModelState.Failed -> {
+                        Text(
+                            stringResource(Res.string.speech_model_failed),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        VestaButton(
+                            onClick = { AppGraph.speechToText.installWhisperTiny() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(40.dp)
+                        ) {
+                            Text(
+                                stringResource(Res.string.speech_retry),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
                     }
                 }
             }

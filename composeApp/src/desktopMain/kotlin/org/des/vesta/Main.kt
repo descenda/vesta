@@ -30,7 +30,7 @@ fun main() = application {
             connection.stop()
             exitApplication()
         },
-        title = "Vesta",
+        title = "vesta",
         state = rememberWindowState(width = 1100.dp, height = 750.dp),
         onPreviewKeyEvent = { event ->
             if (event.type == KeyEventType.KeyDown &&

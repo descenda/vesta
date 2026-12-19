@@ -52,6 +52,25 @@ data class Message(
     val metadata: String? = null // JSON for extra info (e.g., image size, voice duration)
 )
 
+@Entity(tableName = "canvas_items")
+data class CanvasItem(
+    @PrimaryKey val uid: String,
+    val contactId: String,
+    val kind: String, // "text", "image", "gif"
+    val text: String? = null,
+    val image: String? = null, // Base64 image/GIF payload
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+    val zIndex: Int,
+    val color: String? = null,
+    val authorId: String,
+    val authorName: String,
+    val createdAt: Long,
+    val updatedAt: Long
+)
+
 @Entity(tableName = "settings")
 data class Setting(
     @PrimaryKey val key: String,
@@ -129,6 +148,27 @@ interface MessengerDao {
     @Query("DELETE FROM chats")
     suspend fun deleteAllChats()
 
+    @Query("SELECT * FROM canvas_items WHERE contactId = :contactId ORDER BY zIndex ASC, createdAt ASC")
+    fun getCanvasItems(contactId: String): Flow<List<CanvasItem>>
+
+    @Query("SELECT * FROM canvas_items WHERE contactId = :contactId AND uid = :uid")
+    suspend fun getCanvasItem(contactId: String, uid: String): CanvasItem?
+
+    @Query("SELECT MAX(zIndex) FROM canvas_items WHERE contactId = :contactId")
+    suspend fun maxCanvasZIndex(contactId: String): Int?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCanvasItem(item: CanvasItem)
+
+    @Query("DELETE FROM canvas_items WHERE contactId = :contactId AND uid = :uid")
+    suspend fun deleteCanvasItem(contactId: String, uid: String)
+
+    @Query("DELETE FROM canvas_items WHERE contactId = :contactId")
+    suspend fun deleteCanvasItemsForChat(contactId: String)
+
+    @Query("DELETE FROM canvas_items")
+    suspend fun deleteAllCanvasItems()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun setSetting(setting: Setting)
 
@@ -139,7 +179,7 @@ interface MessengerDao {
     suspend fun deleteSetting(key: String)
 }
 
-@Database(entities = [Chat::class, Message::class, Setting::class], version = 5, exportSchema = false)
+@Database(entities = [Chat::class, Message::class, Setting::class, CanvasItem::class], version = 6, exportSchema = false)
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun messengerDao(): MessengerDao

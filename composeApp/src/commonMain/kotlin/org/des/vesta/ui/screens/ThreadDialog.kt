@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.des.vesta.data.Message
 import org.des.vesta.data.stableId
+import org.des.vesta.di.AppGraph
 import org.des.vesta.platform.LocalSoundEnabled
 import org.des.vesta.platform.appSoundEffects
 import org.des.vesta.resources.Res
@@ -60,7 +62,9 @@ import org.des.vesta.resources.sticker_preview
 import org.des.vesta.resources.thread
 import org.des.vesta.resources.thread_no_replies
 import org.des.vesta.resources.unknown_sender
+import org.des.vesta.resources.voice_message
 import org.des.vesta.resources.you
+import org.des.vesta.speech.VoiceTranscriptState
 import org.des.vesta.ui.components.MessageBubble
 import org.des.vesta.ui.components.MessageBubbleMetrics
 import org.des.vesta.ui.components.ReplyContextBar
@@ -93,8 +97,10 @@ fun ThreadDialog(
     val rootScrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val soundEnabled = LocalSoundEnabled.current
+    val transcriptStates by AppGraph.voiceTranscriptions.states.collectAsState()
 
     val photoText = stringResource(Res.string.photo)
+    val voiceText = stringResource(Res.string.voice_message)
     val stickerPreviewText = stringResource(Res.string.sticker_preview)
     val youText = stringResource(Res.string.you)
     val unknownSenderText = stringResource(Res.string.unknown_sender)
@@ -105,6 +111,9 @@ fun ThreadDialog(
     fun previewOf(message: Message): String = when (message.msgType) {
         "text" -> markdownToPlainText(message.content).ifBlank { message.content }
         "image" -> photoText
+        "voice" -> (transcriptStates[message.stableId()] as? VoiceTranscriptState.Ready)
+            ?.text
+            ?.takeIf { it.isNotBlank() } ?: voiceText
         else -> stickerPreviewText
     }
 
