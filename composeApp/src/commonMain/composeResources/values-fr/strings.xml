@@ -287,4 +287,16 @@
     <string name="canvas_update_failed">Impossible de mettre à jour le canevas.</string>
     <string name="canvas_image_description">Image du canevas</string>
     <string name="canvas_resize_item">Redimensionner l’élément</string>
+    <string name="canvas_add_widget">Widget</string>
+    <string name="canvas_widget_script_title">Script du widget</string>
+    <string name="canvas_widget_script_placeholder">Entrez le script Luau...</string>
+    <string name="canvas_widget_script_save">Enregistrer</string>
+    <string name="canvas_widget_script_cancel">Annuler</string>
+    <string name="canvas_widget_state_title">État du widget</string>
+    <string name="canvas_widget_state_placeholder">{}</string>
+    <string name="canvas_widget_preset_starter">démarrage</string>
+    <string name="canvas_widget_preset_circle">cercle</string>
+    <string name="canvas_widget_preset_rect">rectangle</string>
+    <string name="canvas_widget_preset_line">ligne</string>
+    <string name="canvas_widget_no_presets">Aucun preset disponible</string>
 </resources>

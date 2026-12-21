@@ -287,4 +287,16 @@
     <string name="canvas_update_failed">No se pudo actualizar el lienzo.</string>
     <string name="canvas_image_description">Imagen del lienzo</string>
     <string name="canvas_resize_item">Cambiar tamaño del elemento</string>
+    <string name="canvas_add_widget">Widget</string>
+    <string name="canvas_widget_script_title">Script del widget</string>
+    <string name="canvas_widget_script_placeholder">Ingrese el script Luau...</string>
+    <string name="canvas_widget_script_save">Guardar</string>
+    <string name="canvas_widget_script_cancel">Cancelar</string>
+    <string name="canvas_widget_state_title">Estado del widget</string>
+    <string name="canvas_widget_state_placeholder">{}</string>
+    <string name="canvas_widget_preset_starter">inicial</string>
+    <string name="canvas_widget_preset_circle">círculo</string>
+    <string name="canvas_widget_preset_rect">rectángulo</string>
+    <string name="canvas_widget_preset_line">línea</string>
+    <string name="canvas_widget_no_presets">No hay presets disponibles</string>
 </resources>

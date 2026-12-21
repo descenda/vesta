@@ -287,4 +287,16 @@
     <string name="canvas_update_failed">Couldn’t update the canvas.</string>
     <string name="canvas_image_description">Canvas image</string>
     <string name="canvas_resize_item">Resize item</string>
+    <string name="canvas_add_widget">Widget</string>
+    <string name="canvas_widget_script_title">Widget Script</string>
+    <string name="canvas_widget_script_placeholder">Enter Luau widget script...</string>
+    <string name="canvas_widget_script_save">Save</string>
+    <string name="canvas_widget_script_cancel">Cancel</string>
+    <string name="canvas_widget_state_title">Widget State</string>
+    <string name="canvas_widget_state_placeholder">{}</string>
+    <string name="canvas_widget_preset_starter">starter</string>
+    <string name="canvas_widget_preset_circle">circle</string>
+    <string name="canvas_widget_preset_rect">rectangle</string>
+    <string name="canvas_widget_preset_line">line</string>
+    <string name="canvas_widget_no_presets">No presets available</string>
 </resources>

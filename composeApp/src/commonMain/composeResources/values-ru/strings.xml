@@ -287,4 +287,16 @@
     <string name="canvas_update_failed">Не удалось обновить холст.</string>
     <string name="canvas_image_description">Изображение на холсте</string>
     <string name="canvas_resize_item">Изменить размер элемента</string>
+    <string name="canvas_add_widget">Виджет</string>
+    <string name="canvas_widget_script_title">Скрипт виджета</string>
+    <string name="canvas_widget_script_placeholder">Введите скрипт Luau...</string>
+    <string name="canvas_widget_script_save">Сохранить</string>
+    <string name="canvas_widget_script_cancel">Отмена</string>
+    <string name="canvas_widget_state_title">Состояние виджета</string>
+    <string name="canvas_widget_state_placeholder">{}</string>
+    <string name="canvas_widget_preset_starter">старт</string>
+    <string name="canvas_widget_preset_circle">круг</string>
+    <string name="canvas_widget_preset_rect">прямоугольник</string>
+    <string name="canvas_widget_preset_line">линия</string>
+    <string name="canvas_widget_no_presets">нет доступных пресетов</string>
 </resources>
