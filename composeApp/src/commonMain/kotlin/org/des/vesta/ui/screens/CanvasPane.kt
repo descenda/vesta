@@ -481,7 +481,7 @@ fun CanvasPane(
                                 addingWidget = true
                             }
                         ) {
-                            Text(stringResource(Res.string.canvas_add_widget))
+                            Text("Widget")
                         }
                     }
                 }
@@ -590,6 +590,12 @@ fun CanvasPane(
                 )
             }
         )
+    }
+
+    if (addingWidget) {
+        addingWidget = false
+        click()
+        hapticTap()
     }
 
     val editTarget = editingItem
