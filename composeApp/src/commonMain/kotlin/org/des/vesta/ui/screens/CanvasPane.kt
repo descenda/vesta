@@ -238,6 +238,7 @@ fun CanvasPane(
     var selectedUid by remember(chatId) { mutableStateOf<String?>(null) }
     var editingItem by remember(chatId) { mutableStateOf<CanvasItem?>(null) }
     var addingNote by remember(chatId) { mutableStateOf(false) }
+    var addingWidget by remember(chatId) { mutableStateOf(false) }
 
     val selectedItem = selectedUid?.let { uid -> items.firstOrNull { it.uid == uid } }
 
@@ -474,6 +475,14 @@ fun CanvasPane(
                                 imagePicker()
                             }
                         )
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                click()
+                                addingWidget = true
+                            }
+                        ) {
+                            Text(stringResource(Res.string.canvas_add_widget))
+                        }
                     }
                 }
             } else {
